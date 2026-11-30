@@ -7,14 +7,13 @@ import { getCookieConsentStats, getCookieConsentLog } from "../services/AdminCon
 import { useToast } from "../context/ToastContext";
 
 const actionBadge = {
-  accept_all: { label: "Terima Semua", cls: "bg-emerald-100 text-emerald-700" },
-  reject_all: { label: "Tolak Non-Esensial", cls: "bg-red-100 text-red-600" },
-  custom: { label: "Kustom", cls: "bg-blue-100 text-blue-700" },
+  accept_all: { label: "Terima Semua", cls: "bg-emerald-500/15 text-emerald-600" },
+  reject_all: { label: "Tolak Non-Esensial", cls: "bg-red-500/15 text-red-500" },
+  custom: { label: "Kustom", cls: "bg-blue-500/15 text-blue-600" },
 };
 
 function Skeleton({ className }) {
-  return <div className={`bg-gray-200 animate-pulse rounded ${className}`} />;
-}
+return <div className={`bg-surface-muted animate-pulse rounded ${className}`} />;}
 
 const EMPTY_STATS = {
   total: 0,
@@ -97,10 +96,10 @@ export default function CookieTracking() {
   ] : [];
 
   const colorMap = {
-    blue: { bg: "bg-blue-50", text: "text-blue-600", bar: "from-blue-500 to-blue-400" },
-    emerald: { bg: "bg-emerald-50", text: "text-emerald-600", bar: "from-emerald-500 to-emerald-400" },
-    red: { bg: "bg-red-50", text: "text-red-500", bar: "from-red-500 to-red-400" },
-    violet: { bg: "bg-violet-50", text: "text-violet-600", bar: "from-violet-500 to-violet-400" },
+    blue: { bg: "bg-blue-500/10", text: "text-blue-600", bar: "from-blue-500 to-blue-400" },
+    emerald: { bg: "bg-emerald-500/10", text: "text-emerald-600", bar: "from-emerald-500 to-emerald-400" },
+    red: { bg: "bg-red-500/10", text: "text-red-500", bar: "from-red-500 to-red-400" },
+    violet: { bg: "bg-violet-500/10", text: "text-violet-600", bar: "from-violet-500 to-violet-400" },
   };
 
   return (
@@ -213,10 +212,8 @@ export default function CookieTracking() {
 
       {/* Log table */}
       <div className="bg-surface border border-border rounded-2xl shadow-sm overflow-hidden">
-        <div className="px-5 py-4 border-b-2 border-border flex items-center justify-between bg-gradient-to-r from-gray-50 to-white">
-          <p className="text-sm font-bold text-content-soft">Log Consent</p>
-          <p className="text-xs font-semibold text-content-muted bg-gray-100 px-2 py-1 rounded-lg">{total} tercatat</p>
-        </div>
+<div className="px-5 py-4 border-b-2 border-border flex items-center justify-between bg-surface-muted">          <p className="text-sm font-bold text-content-soft">Log Consent</p>
+<p className="text-xs font-semibold text-content-muted bg-surface-muted px-2 py-1 rounded-lg">{total} tercatat</p>        </div>
 
         {logLoading ? (
           <div className="divide-y divide-gray-100">
