@@ -33,7 +33,7 @@ function mapActivity(r) {
     action: r.action,
     target: r.target,
     type: r.type,
-    user: r.user_name || "Sistem",
+    user: r.user_name || "Admin",
     time: timeAgo(r.created_at),
   };
 }

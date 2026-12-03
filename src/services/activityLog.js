@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 
-export async function logActivity({ action, target = null, type, user_name = "Sistem" }) {
+export async function logActivity({ action, target = null, type, user_name = "Admin" }) {
   try {
     const { error } = await supabase
       .from("activity_logs")
