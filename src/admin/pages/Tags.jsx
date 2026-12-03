@@ -10,14 +10,14 @@ import { useToast } from "../context/ToastContext";
 import { useDebounce } from "../hooks/useDebounce";
 
 const colorOptions = [
-  { value: "blue",   bg: "from-blue-100 to-blue-200", text: "text-blue-600", lightBg: "bg-blue-50", border: "border-blue-200" },
-  { value: "green",  bg: "from-green-100 to-green-200", text: "text-green-600", lightBg: "bg-green-50", border: "border-green-200" },
-  { value: "purple", bg: "from-purple-100 to-purple-200", text: "text-purple-600", lightBg: "bg-purple-50", border: "border-purple-200" },
-  { value: "pink",   bg: "from-pink-100 to-pink-200", text: "text-pink-600", lightBg: "bg-pink-50", border: "border-pink-200" },
-  { value: "yellow", bg: "from-yellow-100 to-yellow-200", text: "text-yellow-600", lightBg: "bg-yellow-50", border: "border-yellow-200" },
-  { value: "red",    bg: "from-red-100 to-red-200", text: "text-red-600", lightBg: "bg-red-50", border: "border-red-200" },
-  { value: "indigo", bg: "from-indigo-100 to-indigo-200", text: "text-indigo-600", lightBg: "bg-indigo-50", border: "border-indigo-200" },
-  { value: "teal",   bg: "from-teal-100 to-teal-200", text: "text-teal-600", lightBg: "bg-teal-50", border: "border-teal-200" },
+  { value: "blue",   bg: "from-blue-100 to-blue-200 dark:from-blue-500/25 dark:to-blue-500/15", text: "text-blue-600 dark:text-blue-400", lightBg: "bg-blue-50 dark:bg-blue-500/15", border: "border-blue-200 dark:border-blue-500/30" },
+  { value: "green",  bg: "from-green-100 to-green-200 dark:from-green-500/25 dark:to-green-500/15", text: "text-green-600 dark:text-green-400", lightBg: "bg-green-50 dark:bg-green-500/15", border: "border-green-200 dark:border-green-500/30" },
+  { value: "purple", bg: "from-purple-100 to-purple-200 dark:from-purple-500/25 dark:to-purple-500/15", text: "text-purple-600 dark:text-purple-400", lightBg: "bg-purple-50 dark:bg-purple-500/15", border: "border-purple-200 dark:border-purple-500/30" },
+  { value: "pink",   bg: "from-pink-100 to-pink-200 dark:from-pink-500/25 dark:to-pink-500/15", text: "text-pink-600 dark:text-pink-400", lightBg: "bg-pink-50 dark:bg-pink-500/15", border: "border-pink-200 dark:border-pink-500/30" },
+  { value: "yellow", bg: "from-yellow-100 to-yellow-200 dark:from-yellow-500/25 dark:to-yellow-500/15", text: "text-yellow-600 dark:text-yellow-400", lightBg: "bg-yellow-50 dark:bg-yellow-500/15", border: "border-yellow-200 dark:border-yellow-500/30" },
+  { value: "red",    bg: "from-red-100 to-red-200 dark:from-red-500/25 dark:to-red-500/15", text: "text-red-600 dark:text-red-400", lightBg: "bg-red-50 dark:bg-red-500/15", border: "border-red-200 dark:border-red-500/30" },
+  { value: "indigo", bg: "from-indigo-100 to-indigo-200 dark:from-indigo-500/25 dark:to-indigo-500/15", text: "text-indigo-600 dark:text-indigo-400", lightBg: "bg-indigo-50 dark:bg-indigo-500/15", border: "border-indigo-200 dark:border-indigo-500/30" },
+  { value: "teal",   bg: "from-teal-100 to-teal-200 dark:from-teal-500/25 dark:to-teal-500/15", text: "text-teal-600 dark:text-teal-400", lightBg: "bg-teal-50 dark:bg-teal-500/15", border: "border-teal-200 dark:border-teal-500/30" },
 ];
 
 function slugify(name) {
@@ -40,10 +40,10 @@ function Modal({ isOpen, onClose, children }) {
       window.scrollTo(0, parseInt(top || "0") * -1);
     };
   }, [isOpen]);
-  
+
   if (!isOpen) return null;
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ backgroundColor: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)" }}
       onClick={e => e.target === e.currentTarget && onClose()}>
@@ -90,12 +90,12 @@ function TagModal({ isOpen, onClose, onSubmit, title, initialData, isEditing }) 
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-500 to-blue-600" />
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-blue-100 rounded-lg">
-                <Tag size={16} className="text-blue-600" />
+              <div className="p-1.5 bg-blue-100 dark:bg-blue-500/15 rounded-lg">
+                <Tag size={16} className="text-blue-600 dark:text-blue-400" />
               </div>
               <h2 className="text-base font-bold text-content">{title}</h2>
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 transition-all duration-200 text-content-muted hover:text-content-soft">
+            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-surface-muted transition-all duration-200 text-content-muted hover:text-content-soft">
               <X size={16} />
             </button>
           </div>
@@ -107,14 +107,14 @@ function TagModal({ isOpen, onClose, onSubmit, title, initialData, isEditing }) 
             <label className="text-xs font-semibold text-content-soft">
               Nama Tag <span className="text-red-500">*</span>
             </label>
-            <input 
-              autoFocus 
-              type="text" 
-              placeholder="Contoh: Best Seller, New Arrival, Promo" 
-              value={form.name} 
+            <input
+              autoFocus
+              type="text"
+              placeholder="Contoh: Best Seller, New Arrival, Promo"
+              value={form.name}
               onChange={handleName}
               className={`w-full bg-surface-muted border-2 rounded-xl text-sm px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-surface transition-all duration-200
-                ${errors.name ? "border-red-400 focus:ring-red-500" : "border-border hover:border-border"}`} 
+                ${errors.name ? "border-red-400 focus:ring-red-500" : "border-border hover:border-border"}`}
             />
             {errors.name && <p className="text-xs text-red-500 flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" /> {errors.name}</p>}
           </div>
@@ -123,16 +123,16 @@ function TagModal({ isOpen, onClose, onSubmit, title, initialData, isEditing }) 
           <div className="space-y-2">
             <label className="text-xs font-semibold text-content-soft">Slug (URL)</label>
             <div className="relative">
-              <input 
-                type="text" 
+              <input
+                type="text"
                 placeholder="slug-tag-otomatis"
                 value={form.slug}
                 onChange={e => { setSlugManual(true); setForm(f => ({ ...f, slug: e.target.value })); }}
-                className="w-full bg-surface-muted border-2 border-border rounded-xl text-sm font-mono px-4 py-2.5 pr-16 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-surface transition-all duration-200 text-content-soft" 
+                className="w-full bg-surface-muted border-2 border-border rounded-xl text-sm font-mono px-4 py-2.5 pr-16 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-surface transition-all duration-200 text-content-soft"
               />
               {slugManual && (
                 <button type="button" onClick={() => { setSlugManual(false); setForm(f => ({ ...f, slug: slugify(f.name) })); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium text-blue-600 hover:text-blue-700 bg-surface px-2 py-1 rounded-lg shadow-sm">
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 bg-surface px-2 py-1 rounded-lg shadow-sm">
                   Auto
                 </button>
               )}
@@ -145,13 +145,13 @@ function TagModal({ isOpen, onClose, onSubmit, title, initialData, isEditing }) 
             <label className="text-xs font-semibold text-content-soft">Warna Tag</label>
             <div className="flex gap-2 flex-wrap">
               {colorOptions.map(col => (
-                <button 
-                  key={col.value} 
-                  type="button" 
+                <button
+                  key={col.value}
+                  type="button"
                   onClick={() => setForm(f => ({ ...f, color: col.value }))}
                   className={`w-9 h-9 rounded-full transition-all duration-200 shadow-md bg-gradient-to-br ${col.bg}
-                    ${form.color === col.value ? "ring-4 ring-offset-2 ring-blue-500 scale-110" : "hover:scale-105 hover:shadow-lg"}`}
-                  title={col.value} 
+                    ${form.color === col.value ? "ring-4 ring-offset-2 ring-offset-surface ring-blue-500 scale-110" : "hover:scale-105 hover:shadow-lg"}`}
+                  title={col.value}
                 />
               ))}
             </div>
@@ -199,19 +199,19 @@ function DeleteModal({ isOpen, onClose, onConfirm, name, isDeleting }) {
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 to-red-600" />
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-red-100 rounded-full">
-                <AlertTriangle size={18} className="text-red-600" />
+              <div className="p-1.5 bg-red-100 dark:bg-red-500/15 rounded-full">
+                <AlertTriangle size={18} className="text-red-600 dark:text-red-400" />
               </div>
               <h2 className="text-base font-bold text-content">Hapus Tag</h2>
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 transition-all duration-200 text-content-muted">
+            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-surface-muted transition-all duration-200 text-content-muted">
               <X size={16} />
             </button>
           </div>
         </div>
         <div className="px-6 py-4">
           <p className="text-sm text-content-soft">
-            Apakah Anda yakin ingin menghapus tag <span className="font-bold text-red-600">“{name}”</span>?
+            Apakah Anda yakin ingin menghapus tag <span className="font-bold text-red-600 dark:text-red-400">“{name}”</span>?
           </p>
           <p className="text-xs text-content-muted mt-2">Tindakan ini tidak dapat dibatalkan dan akan menghapus semua data terkait.</p>
         </div>
@@ -221,7 +221,7 @@ function DeleteModal({ isOpen, onClose, onConfirm, name, isDeleting }) {
           </button>
           <button onClick={onConfirm} disabled={isDeleting}
             className="flex-1 px-4 py-2.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-xl text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
-            {isDeleting 
+            {isDeleting
               ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Menghapus...</>
               : <><Trash2 size={16} /> Hapus Permanen</>}
           </button>
@@ -306,14 +306,14 @@ export default function Tags() {
   if (initialLoading) return (
     <div className="space-y-5">
       <div className="animate-pulse space-y-2">
-        <div className="w-20 h-6 bg-gray-200 rounded-lg" />
-        <div className="w-32 h-4 bg-gray-200 rounded-lg" />
+        <div className="w-20 h-6 bg-gray-200 dark:bg-white/10 rounded-lg" />
+        <div className="w-32 h-4 bg-gray-200 dark:bg-white/10 rounded-lg" />
       </div>
       <div className="grid grid-cols-3 gap-4">
-        {[1,2,3].map(i => <div key={i} className="bg-surface rounded-xl p-4 shadow-sm animate-pulse"><div className="w-16 h-3 bg-gray-200 rounded mb-2"/><div className="w-12 h-7 bg-gray-200 rounded"/></div>)}
+        {[1,2,3].map(i => <div key={i} className="bg-surface rounded-xl p-4 shadow-sm animate-pulse"><div className="w-16 h-3 bg-gray-200 dark:bg-white/10 rounded mb-2"/><div className="w-12 h-7 bg-gray-200 dark:bg-white/10 rounded"/></div>)}
       </div>
       <div className="bg-surface rounded-xl shadow-sm overflow-hidden animate-pulse">
-        {[1,2,3,4,5].map(i => <div key={i} className="flex items-center gap-4 px-5 py-3"><div className="w-10 h-10 bg-gray-200 rounded-xl"/><div className="flex-1"><div className="w-28 h-3 bg-gray-200 rounded mb-1.5"/><div className="w-20 h-2 bg-gray-200 rounded"/></div></div>)}
+        {[1,2,3,4,5].map(i => <div key={i} className="flex items-center gap-4 px-5 py-3"><div className="w-10 h-10 bg-gray-200 dark:bg-white/10 rounded-xl"/><div className="flex-1"><div className="w-28 h-3 bg-gray-200 dark:bg-white/10 rounded mb-1.5"/><div className="w-20 h-2 bg-gray-200 dark:bg-white/10 rounded"/></div></div>)}
       </div>
     </div>
   );
@@ -363,12 +363,12 @@ export default function Tags() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-content-muted" />
-            <input 
-              type="text" 
-              placeholder="Cari tag berdasarkan nama atau slug..." 
-              value={search} 
+            <input
+              type="text"
+              placeholder="Cari tag berdasarkan nama atau slug..."
+              value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full bg-surface-muted border-2 border-border rounded-xl text-sm pl-10 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-surface transition-all duration-200" 
+              className="w-full bg-surface-muted border-2 border-border rounded-xl text-sm pl-10 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-surface transition-all duration-200"
             />
             {search && <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-content-muted hover:text-content-soft transition-colors"><X size={14} /></button>}
           </div>
@@ -397,23 +397,25 @@ export default function Tags() {
 
       {/* Main List */}
       <div className="bg-surface rounded-xl shadow-md border border-border overflow-hidden">
-<div className="px-5 py-4 border-b-2 border-border flex items-center justify-between bg-gradient-to-r from-surface-muted to-surface">          <p className="text-sm font-bold text-content-soft">Daftar Tag</p>
-<p className="text-xs font-semibold text-content-muted bg-surface-muted px-2 py-1 rounded-lg">{filtered.length} ditemukan</p>        </div>
+        <div className="px-5 py-4 border-b-2 border-border flex items-center justify-between bg-gradient-to-r from-surface-muted to-surface">
+          <p className="text-sm font-bold text-content-soft">Daftar Tag</p>
+          <p className="text-xs font-semibold text-content-muted bg-surface-muted px-2 py-1 rounded-lg">{filtered.length} ditemukan</p>
+        </div>
 
         {loading ? (
           <div className="divide-y divide-border">
             {[1,2,3,4].map(i => (
               <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse">
-                <div className="w-10 h-10 bg-gray-200 rounded-xl flex-shrink-0" />
-                <div className="flex-1"><div className="w-32 h-3 bg-gray-200 rounded mb-2"/><div className="w-24 h-2 bg-gray-200 rounded"/></div>
-                <div className="w-16 h-2 bg-gray-200 rounded" />
+                <div className="w-10 h-10 bg-gray-200 dark:bg-white/10 rounded-xl flex-shrink-0" />
+                <div className="flex-1"><div className="w-32 h-3 bg-gray-200 dark:bg-white/10 rounded mb-2"/><div className="w-24 h-2 bg-gray-200 dark:bg-white/10 rounded"/></div>
+                <div className="w-16 h-2 bg-gray-200 dark:bg-white/10 rounded" />
               </div>
             ))}
           </div>
         ) : paginated.length === 0 ? (
           <div className="py-16 text-center">
-            <div className="w-20 h-20 mx-auto bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mb-4">
-              <Tag size={32} className="text-blue-400" />
+            <div className="w-20 h-20 mx-auto bg-gradient-to-br from-blue-100 to-blue-200 dark:from-blue-500/15 dark:to-blue-500/15 rounded-full flex items-center justify-center mb-4">
+              <Tag size={32} className="text-blue-400 dark:text-blue-300" />
             </div>
             <p className="text-base font-semibold text-content-muted">{search ? "Tag tidak ditemukan" : "Belum ada tag"}</p>
             <p className="text-sm text-content-muted mt-1">{search ? "Coba dengan kata kunci lain" : "Klik tombol Tambah Tag untuk memulai"}</p>
@@ -423,7 +425,8 @@ export default function Tags() {
             {paginated.map(tag => {
               const c = getColorStyle(tag.color);
               return (
-                <div key={tag.id} className="flex items-center gap-4 px-5 py-4 hover:bg-surface-muted/50 transition-all duration-200 group">                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md bg-gradient-to-br ${c.bg}`}>
+                <div key={tag.id} className="flex items-center gap-4 px-5 py-4 hover:bg-surface-muted/50 transition-all duration-200 group">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md bg-gradient-to-br ${c.bg}`}>
                     <Tag size={16} className={c.text} />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -444,11 +447,11 @@ export default function Tags() {
                   )}
                   <div className="flex gap-1 flex-shrink-0">
                     <button onClick={() => { setSelected(tag); setEditOpen(true); }}
-                      className="p-2 text-content-muted hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200">
+                      className="p-2 text-content-muted hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg transition-all duration-200">
                       <Edit size={14} />
                     </button>
                     <button onClick={() => { setSelected(tag); setDeleteOpen(true); }} disabled={deletingId === tag.id}
-                      className="p-2 text-content-muted hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 disabled:opacity-40">
+                      className="p-2 text-content-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-all duration-200 disabled:opacity-40">
                       {deletingId === tag.id
                         ? <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
                         : <Trash2 size={14} />}
@@ -476,9 +479,9 @@ export default function Tags() {
                   let n = totalPages <= 5 ? i+1 : page <= 3 ? i+1 : page >= totalPages-2 ? totalPages-4+i : page-2+i;
                   return (
                     <button key={n} onClick={() => setPage(n)}
-                      className={`min-w-[32px] h-8 rounded-lg text-sm font-semibold transition-all duration-200 
-                        ${page===n 
-                          ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md" 
+                      className={`min-w-[32px] h-8 rounded-lg text-sm font-semibold transition-all duration-200
+                        ${page===n
+                          ? "bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md"
                           : "text-content-soft hover:bg-surface-muted border-2 border-transparent hover:border-border"}`}>
                       {n}
                     </button>

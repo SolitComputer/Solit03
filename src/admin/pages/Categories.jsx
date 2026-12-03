@@ -11,14 +11,14 @@ import { useToast } from "../context/ToastContext";
 import { useDebounce } from "../hooks/useDebounce";
 
 const iconOptions = [
-  { value: "Laptop",    Icon: Laptop,    bg: "from-blue-100 to-blue-200", text: "text-blue-600" },
-  { value: "Gaming",    Icon: Gamepad2,  bg: "from-purple-100 to-purple-200", text: "text-purple-600" },
-  { value: "Office",    Icon: BarChart3, bg: "from-green-100 to-green-200", text: "text-green-600" },
-  { value: "Design",    Icon: Palette,   bg: "from-pink-100 to-pink-200", text: "text-pink-600" },
-  { value: "Student",   Icon: BookOpen,  bg: "from-yellow-100 to-yellow-200", text: "text-yellow-600" },
-  { value: "Premium",   Icon: Star,      bg: "from-amber-100 to-amber-200", text: "text-amber-600" },
-  { value: "Budget",    Icon: Wallet,    bg: "from-emerald-100 to-emerald-200", text: "text-emerald-600" },
-  { value: "Ultrabook", Icon: Sparkles,  bg: "from-indigo-100 to-indigo-200", text: "text-indigo-600" },
+  { value: "Laptop",    Icon: Laptop,    bg: "from-blue-100 to-blue-200 dark:from-blue-500/20 dark:to-blue-500/10", text: "text-blue-600 dark:text-blue-400" },
+  { value: "Gaming",    Icon: Gamepad2,  bg: "from-purple-100 to-purple-200 dark:from-purple-500/20 dark:to-purple-500/10", text: "text-purple-600 dark:text-purple-400" },
+  { value: "Office",    Icon: BarChart3, bg: "from-green-100 to-green-200 dark:from-green-500/20 dark:to-green-500/10", text: "text-green-600 dark:text-green-400" },
+  { value: "Design",    Icon: Palette,   bg: "from-pink-100 to-pink-200 dark:from-pink-500/20 dark:to-pink-500/10", text: "text-pink-600 dark:text-pink-400" },
+  { value: "Student",   Icon: BookOpen,  bg: "from-yellow-100 to-yellow-200 dark:from-yellow-500/20 dark:to-yellow-500/10", text: "text-yellow-600 dark:text-yellow-400" },
+  { value: "Premium",   Icon: Star,      bg: "from-amber-100 to-amber-200 dark:from-amber-500/20 dark:to-amber-500/10", text: "text-amber-600 dark:text-amber-400" },
+  { value: "Budget",    Icon: Wallet,    bg: "from-emerald-100 to-emerald-200 dark:from-emerald-500/20 dark:to-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400" },
+  { value: "Ultrabook", Icon: Sparkles,  bg: "from-indigo-100 to-indigo-200 dark:from-indigo-500/20 dark:to-indigo-500/10", text: "text-indigo-600 dark:text-indigo-400" },
 ];
 
 function slugify(name) {
@@ -45,10 +45,10 @@ function Modal({ isOpen, onClose, children }) {
       window.scrollTo(0, parseInt(top || "0") * -1);
     };
   }, [isOpen]);
-  
+
   if (!isOpen) return null;
   return (
-    <div 
+    <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
       style={{ backgroundColor: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)" }}
       onClick={e => e.target === e.currentTarget && onClose()}>
@@ -105,7 +105,7 @@ function CategoryModal({ isOpen, onClose, onSubmit, title, initialData, isEditin
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-2">
               <div className="p-1.5 bg-blue-100 dark:bg-blue-500/15 rounded-lg">
-                <Layers3 size={16} className="text-blue-600" />
+                <Layers3 size={16} className="text-blue-600 dark:text-blue-400" />
               </div>
               <h2 className="text-base font-bold text-content">{title}</h2>
             </div>
@@ -121,14 +121,14 @@ function CategoryModal({ isOpen, onClose, onSubmit, title, initialData, isEditin
             <label className="text-xs font-semibold text-content-soft">
               Nama Kategori <span className="text-red-500">*</span>
             </label>
-            <input 
-              autoFocus 
-              type="text" 
-              placeholder="Contoh: Gaming Laptop, Office, Premium" 
-              value={form.name} 
+            <input
+              autoFocus
+              type="text"
+              placeholder="Contoh: Gaming Laptop, Office, Premium"
+              value={form.name}
               onChange={handleName}
               className={`w-full bg-surface-muted border-2 rounded-xl text-sm px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-surface transition-all duration-200
-                ${errors.name ? "border-red-400 focus:ring-red-500" : "border-border hover:border-border"}`} 
+                ${errors.name ? "border-red-400 focus:ring-red-500" : "border-border hover:border-border"}`}
             />
             {errors.name && <p className="text-xs text-red-500 flex items-center gap-1"><AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" /> {errors.name}</p>}
           </div>
@@ -137,16 +137,16 @@ function CategoryModal({ isOpen, onClose, onSubmit, title, initialData, isEditin
           <div className="space-y-2">
             <label className="text-xs font-semibold text-content-soft">Slug (URL)</label>
             <div className="relative">
-              <input 
-                type="text" 
+              <input
+                type="text"
                 placeholder="slug-kategori-otomatis"
                 value={form.slug}
                 onChange={e => { setSlugManual(true); setForm(f => ({ ...f, slug: e.target.value })); }}
-                className="w-full bg-surface-muted border-2 border-border rounded-xl text-sm font-mono px-4 py-2.5 pr-16 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-surface transition-all duration-200 text-content-soft" 
+                className="w-full bg-surface-muted border-2 border-border rounded-xl text-sm font-mono px-4 py-2.5 pr-16 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-surface transition-all duration-200 text-content-soft"
               />
               {slugManual && (
                 <button type="button" onClick={() => { setSlugManual(false); setForm(f => ({ ...f, slug: slugify(f.name) })); }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium text-blue-600 hover:text-blue-700 bg-surface px-2 py-1 rounded-lg shadow-sm">
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 bg-surface px-2 py-1 rounded-lg shadow-sm">
                   Auto
                 </button>
               )}
@@ -159,16 +159,16 @@ function CategoryModal({ isOpen, onClose, onSubmit, title, initialData, isEditin
             <label className="text-xs font-semibold text-content-soft">Icon Kategori</label>
             <div className="grid grid-cols-4 gap-2">
               {iconOptions.map(opt => (
-                <button 
-                  key={opt.value} 
-                  type="button" 
+                <button
+                  key={opt.value}
+                  type="button"
                   onClick={() => handleIconSelect(opt.value)}
                   className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-200
-                    ${form.icon === opt.value 
-                      ? `bg-blue-50 dark:bg-blue-500/15 ring-2 ring-blue-500 shadow-md transform scale-105` 
+                    ${form.icon === opt.value
+                      ? `bg-blue-50 dark:bg-blue-500/15 ring-2 ring-blue-500 shadow-md transform scale-105`
                       : "bg-surface-muted border-2 border-border hover:bg-gray-100 dark:hover:bg-white/5 hover:border-border"}`}>
                   <opt.Icon className="w-6 h-6" aria-hidden="true" />
-                  <span className={`text-[10px] font-medium ${form.icon === opt.value ? "text-blue-600 font-bold" : "text-content-muted"}`}>
+                  <span className={`text-[10px] font-medium ${form.icon === opt.value ? "text-blue-600 dark:text-blue-400 font-bold" : "text-content-muted"}`}>
                     {opt.value}
                   </span>
                 </button>
@@ -181,13 +181,13 @@ function CategoryModal({ isOpen, onClose, onSubmit, title, initialData, isEditin
             <p className="text-xs font-semibold text-content-soft mb-2">Preview Kategori</p>
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md bg-surface">
-                <FormIcon className="w-6 h-6 text-blue-600" aria-hidden="true" />
+                <FormIcon className="w-6 h-6 text-blue-600 dark:text-blue-400" aria-hidden="true" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-content truncate">{form.name || "Nama Kategori"}</p>
                 <p className="text-xs text-content-muted font-mono truncate">{form.slug || "slug-kategori"}</p>
               </div>
-              <div className="px-2.5 py-1 rounded-lg text-xs font-bold text-blue-700 bg-surface shadow-sm">
+              <div className="px-2.5 py-1 rounded-lg text-xs font-bold text-blue-700 dark:text-blue-400 bg-surface shadow-sm">
                 {form.icon || "Icon"}
               </div>
             </div>
@@ -219,19 +219,19 @@ function DeleteModal({ isOpen, onClose, onConfirm, name, isDeleting }) {
           <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-500 to-red-600" />
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-red-100 rounded-full">
-                <AlertTriangle size={18} className="text-red-600" />
+              <div className="p-1.5 bg-red-100 dark:bg-red-500/15 rounded-full">
+                <AlertTriangle size={18} className="text-red-600 dark:text-red-400" />
               </div>
               <h2 className="text-base font-bold text-content">Hapus Kategori</h2>
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 transition-all duration-200 text-content-muted">
+            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-surface-muted transition-all duration-200 text-content-muted">
               <X size={16} />
             </button>
           </div>
         </div>
         <div className="px-6 py-4">
           <p className="text-sm text-content-soft">
-            Apakah Anda yakin ingin menghapus kategori <span className="font-bold text-red-600">“{name}”</span>?
+            Apakah Anda yakin ingin menghapus kategori <span className="font-bold text-red-600 dark:text-red-400">“{name}”</span>?
           </p>
           <p className="text-xs text-content-muted mt-2">Tindakan ini tidak dapat dibatalkan dan akan menghapus semua data terkait.</p>
         </div>
@@ -241,7 +241,7 @@ function DeleteModal({ isOpen, onClose, onConfirm, name, isDeleting }) {
           </button>
           <button onClick={onConfirm} disabled={isDeleting}
             className="flex-1 px-4 py-2.5 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white rounded-xl text-sm font-semibold transition-all duration-200 flex items-center justify-center gap-2 shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
-            {isDeleting 
+            {isDeleting
               ? <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Menghapus...</>
               : <><Trash2 size={16} /> Hapus Permanen</>}
           </button>
@@ -305,7 +305,8 @@ export default function Categories() {
       await updateCategory(selected.id, data);
       await logActivity({ action: "Mengupdate kategori", target: data.name, type: "update" });
       showToast("Kategori berhasil diperbarui", "success"); setEditOpen(false); setSelected(null); load();
-    }    catch { showToast("Gagal mengupdate kategori", "error"); }
+    }
+    catch { showToast("Gagal mengupdate kategori", "error"); }
   };
   const handleDelete = async () => {
     if (!selected) return;
@@ -325,14 +326,14 @@ export default function Categories() {
   if (initialLoading) return (
     <div className="space-y-5">
       <div className="animate-pulse space-y-2">
-        <div className="w-32 h-6 bg-gray-200 rounded-lg" />
-        <div className="w-48 h-4 bg-gray-200 rounded-lg" />
+        <div className="w-32 h-6 bg-gray-200 dark:bg-white/10 rounded-lg" />
+        <div className="w-48 h-4 bg-gray-200 dark:bg-white/10 rounded-lg" />
       </div>
       <div className="grid grid-cols-3 gap-4">
-        {[1,2,3].map(i => <div key={i} className="bg-surface rounded-xl p-4 shadow-sm animate-pulse"><div className="w-16 h-3 bg-gray-200 rounded mb-2"/><div className="w-12 h-7 bg-gray-200 rounded"/></div>)}
+        {[1,2,3].map(i => <div key={i} className="bg-surface rounded-xl p-4 shadow-sm animate-pulse"><div className="w-16 h-3 bg-gray-200 dark:bg-white/10 rounded mb-2"/><div className="w-12 h-7 bg-gray-200 dark:bg-white/10 rounded"/></div>)}
       </div>
       <div className="bg-surface rounded-xl shadow-sm overflow-hidden animate-pulse">
-        {[1,2,3,4,5].map(i => <div key={i} className="flex items-center gap-4 px-5 py-3"><div className="w-10 h-10 bg-gray-200 rounded-xl"/><div className="flex-1"><div className="w-28 h-3 bg-gray-200 rounded mb-1.5"/><div className="w-20 h-2 bg-gray-200 rounded"/></div></div>)}
+        {[1,2,3,4,5].map(i => <div key={i} className="flex items-center gap-4 px-5 py-3"><div className="w-10 h-10 bg-gray-200 dark:bg-white/10 rounded-xl"/><div className="flex-1"><div className="w-28 h-3 bg-gray-200 dark:bg-white/10 rounded mb-1.5"/><div className="w-20 h-2 bg-gray-200 dark:bg-white/10 rounded"/></div></div>)}
       </div>
     </div>
   );
@@ -382,12 +383,12 @@ export default function Categories() {
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-content-muted" />
-            <input 
-              type="text" 
-              placeholder="Cari kategori berdasarkan nama atau slug..." 
-              value={search} 
+            <input
+              type="text"
+              placeholder="Cari kategori berdasarkan nama atau slug..."
+              value={search}
               onChange={e => setSearch(e.target.value)}
-              className="w-full bg-surface-muted border-2 border-border rounded-xl text-sm pl-10 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-surface transition-all duration-200" 
+              className="w-full bg-surface-muted border-2 border-border rounded-xl text-sm pl-10 pr-10 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-surface transition-all duration-200"
             />
             {search && <button onClick={() => setSearch("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-content-muted hover:text-content-soft transition-colors"><X size={14} /></button>}
           </div>
@@ -416,35 +417,37 @@ export default function Categories() {
 
       {/* Main List */}
       <div className="bg-surface rounded-xl shadow-md border border-border overflow-hidden">
-<div className="px-5 py-4 border-b-2 border-border flex items-center justify-between bg-gradient-to-r from-surface-muted to-surface">
+        <div className="px-5 py-4 border-b-2 border-border flex items-center justify-between bg-gradient-to-r from-surface-muted to-surface">
           <p className="text-sm font-bold text-content-soft">Daftar Kategori</p>
-<p className="text-xs font-semibold text-content-muted bg-surface-muted px-2 py-1 rounded-lg">{filtered.length} ditemukan</p>        </div>
+          <p className="text-xs font-semibold text-content-muted bg-surface-muted px-2 py-1 rounded-lg">{filtered.length} ditemukan</p>
+        </div>
 
         {loading ? (
-<div className="divide-y divide-border">
+          <div className="divide-y divide-border">
             {[1,2,3,4].map(i => (
               <div key={i} className="flex items-center gap-4 px-5 py-4 animate-pulse">
-                <div className="w-10 h-10 bg-gray-200 rounded-xl flex-shrink-0" />
-                <div className="flex-1"><div className="w-32 h-3 bg-gray-200 rounded mb-2"/><div className="w-24 h-2 bg-gray-200 rounded"/></div>
-                <div className="w-16 h-2 bg-gray-200 rounded" />
+                <div className="w-10 h-10 bg-gray-200 dark:bg-white/10 rounded-xl flex-shrink-0" />
+                <div className="flex-1"><div className="w-32 h-3 bg-gray-200 dark:bg-white/10 rounded mb-2"/><div className="w-24 h-2 bg-gray-200 dark:bg-white/10 rounded"/></div>
+                <div className="w-16 h-2 bg-gray-200 dark:bg-white/10 rounded" />
               </div>
             ))}
           </div>
         ) : paginated.length === 0 ? (
           <div className="py-16 text-center">
-            <div className="w-20 h-20 mx-auto bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center mb-4">
-              <Layers3 size={32} className="text-purple-400" />
+            <div className="w-20 h-20 mx-auto bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-500/15 dark:to-pink-500/15 rounded-full flex items-center justify-center mb-4">
+              <Layers3 size={32} className="text-purple-400 dark:text-purple-300" />
             </div>
             <p className="text-base font-semibold text-content-muted">{search ? "Kategori tidak ditemukan" : "Belum ada kategori"}</p>
             <p className="text-sm text-content-muted mt-1">{search ? "Coba dengan kata kunci lain" : "Klik tombol Tambah Kategori untuk memulai"}</p>
           </div>
         ) : (
-<div className="divide-y divide-border">
+          <div className="divide-y divide-border">
             {paginated.map(cat => {
               const iconStyle = getIconStyle(cat.icon);
               const CatIcon = getIcon(cat.icon);
               return (
-<div key={cat.id} className="flex items-center gap-4 px-5 py-4 hover:bg-surface-muted/50 transition-all duration-200 group">                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md bg-gradient-to-br ${iconStyle.bg}`}>
+                <div key={cat.id} className="flex items-center gap-4 px-5 py-4 hover:bg-surface-muted/50 transition-all duration-200 group">
+                  <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md bg-gradient-to-br ${iconStyle.bg}`}>
                     <CatIcon className={`w-5 h-5 ${iconStyle.text}`} aria-hidden="true" />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -463,11 +466,11 @@ export default function Categories() {
                   )}
                   <div className="flex gap-1 flex-shrink-0">
                     <button onClick={() => { setSelected(cat); setEditOpen(true); }}
-                      className="p-2 text-content-muted hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-all duration-200">
+                      className="p-2 text-content-muted hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-500/10 rounded-lg transition-all duration-200">
                       <Edit size={14} />
                     </button>
                     <button onClick={() => { setSelected(cat); setDeleteOpen(true); }} disabled={deletingId === cat.id}
-                      className="p-2 text-content-muted hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 disabled:opacity-40">
+                      className="p-2 text-content-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-all duration-200 disabled:opacity-40">
                       {deletingId === cat.id
                         ? <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
                         : <Trash2 size={14} />}
@@ -495,10 +498,10 @@ export default function Categories() {
                   let n = totalPages <= 5 ? i+1 : page <= 3 ? i+1 : page >= totalPages-2 ? totalPages-4+i : page-2+i;
                   return (
                     <button key={n} onClick={() => setPage(n)}
-                      className={`min-w-[32px] h-8 rounded-lg text-sm font-semibold transition-all duration-200 
-                        ${page===n 
-                          ? "bg-blue-600 text-white shadow-sm font-bold" 
-                          : "text-content-soft hover:bg-gray-100 border-2 border-transparent hover:border-border"}`}>
+                      className={`min-w-[32px] h-8 rounded-lg text-sm font-semibold transition-all duration-200
+                        ${page===n
+                          ? "bg-blue-600 text-white shadow-sm font-bold"
+                          : "text-content-soft hover:bg-gray-100 dark:hover:bg-surface-muted border-2 border-transparent hover:border-border"}`}>
                       {n}
                     </button>
                   );
