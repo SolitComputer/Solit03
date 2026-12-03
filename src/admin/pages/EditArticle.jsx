@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import ArticleForm from "../components/ArticleForm";
 import { getArticleById, updateArticle } from "../services/AdminArticles";
 import { getArticleCategories } from "../services/AdminArticleCategories";
+import { logActivity } from "../../services/activityLog";
 import { useToast } from "../context/ToastContext";
 import { ArrowLeft, Edit3 } from "lucide-react";
 
@@ -55,6 +56,7 @@ export default function EditArticle() {
     try {
       setLoading(true);
       await updateArticle(id, { ...form, category_id: Number(form.category_id) });
+      await logActivity({ action: "Mengupdate artikel", target: form.title, type: "update" });
       showToast("Artikel berhasil diperbarui", "success");
       setTimeout(() => navigate("/admin/articles"), 800);
     } catch (error) {

@@ -6,14 +6,36 @@ import {
   BarChart3, Activity, Award, Eye, ShoppingCart,
   UserCheck, CreditCard, Settings, HelpCircle,
   Bell, Search, Menu, Grid3X3, List, Filter,
-  Download, RefreshCw, MoreVertical, Globe
+  Download, RefreshCw, MoreVertical, Globe, X
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "../../services/supabase";
 import { Link } from "react-router-dom";
 
 function Skeleton({ className }) {
-  return <div className={`bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 bg-[length:200%_100%] animate-shimmer rounded ${className}`} />;
+  return <div className={`bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 dark:from-white/5 dark:via-white/10 dark:to-white/5 bg-[length:200%_100%] animate-shimmer rounded ${className}`} />;
+}
+
+function timeAgo(dateStr) {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const menit = Math.floor(diff / 60000);
+  if (menit < 1) return "Baru saja";
+  if (menit < 60) return `${menit} menit lalu`;
+  const jam = Math.floor(menit / 60);
+  if (jam < 24) return `${jam} jam lalu`;
+  const hari = Math.floor(jam / 24);
+  return `${hari} hari lalu`;
+}
+
+function mapActivity(r) {
+  return {
+    id: r.id,
+    action: r.action,
+    target: r.target,
+    type: r.type,
+    user: r.user_name || "Sistem",
+    time: timeAgo(r.created_at),
+  };
 }
 
 export default function Dashboard() {
@@ -21,14 +43,11 @@ export default function Dashboard() {
   const [recentProducts, setRecentProducts] = useState([]);
   const [lowStockProducts, setLowStockProducts] = useState([]);
   const [popularProducts, setPopularProducts] = useState([]);
-  const [recentActivities] = useState([
-    { id: 1, action: "Menambahkan produk baru", target: "ASUS ROG Zephyrus", time: "2 menit lalu", type: "create", user: "Admin" },
-    { id: 2, action: "Mengupdate stok", target: "MacBook Pro M3", time: "1 jam lalu", type: "update", user: "Staff" },
-    { id: 3, action: "Menghapus brand", target: "Acer", time: "3 jam lalu", type: "delete", user: "Admin" },
-    { id: 4, action: "Menambahkan kategori", target: "Gaming Laptop", time: "5 jam lalu", type: "create", user: "Admin" },
-    { id: 5, action: "Mengupdate harga", target: "Lenovo Legion Pro", time: "1 hari lalu", type: "update", user: "Staff" },
-  ]);
+  const [recentActivities, setRecentActivities] = useState([]);
+  const [allActivities, setAllActivities] = useState([]);
+  const [loadingActivities, setLoadingActivities] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [showAllActivities, setShowAllActivities] = useState(false);
 
   useEffect(() => { loadDashboard(); }, []);
 
@@ -36,7 +55,7 @@ export default function Dashboard() {
     try {
       const [
         { count: pc }, { count: bc }, { count: cc },
-        { data: sd }, { data: rd }, { data: ls }, { data: pd }
+        { data: sd }, { data: rd }, { data: ls }, { data: pd }, { data: ad }
       ] = await Promise.all([
         supabase.from("products").select("*", { count: "exact", head: true }),
         supabase.from("brands").select("*", { count: "exact", head: true }),
@@ -45,6 +64,7 @@ export default function Dashboard() {
         supabase.from("products").select("*,brands(name),categories(name)").order("created_at", { ascending: false }).limit(5),
         supabase.from("products").select("*,brands(name)").lt("stock", 10).order("stock", { ascending: true }).limit(5),
         supabase.from("products").select("*,brands(name)").order("price", { ascending: false }).limit(5),
+        supabase.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(5),
       ]);
 
       const totalStock = sd?.reduce((a, i) => a + (i.stock || 0), 0) || 0;
@@ -57,6 +77,7 @@ export default function Dashboard() {
       setRecentProducts(rd || []);
       setLowStockProducts(ls || []);
       setPopularProducts(pd || []);
+      setRecentActivities((ad || []).map(mapActivity));
     } catch (e) {
       console.error(e);
     } finally {
@@ -64,6 +85,17 @@ export default function Dashboard() {
     }
   }
 
+  async function openAllActivities() {
+    setShowAllActivities(true);
+    setLoadingActivities(true);
+    const { data } = await supabase
+      .from("activity_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    setAllActivities((data || []).map(mapActivity));
+    setLoadingActivities(false);
+  }
   const colorMap = {
     blue: {
       dot: "bg-blue-500",
@@ -104,9 +136,9 @@ export default function Dashboard() {
   };
 
   const actColor = {
-    create: "bg-emerald-100 text-emerald-600",
-    update: "bg-blue-100 text-blue-600",
-    delete: "bg-red-100 text-red-500"
+    create: "bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+    update: "bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400",
+    delete: "bg-red-100 dark:bg-red-500/15 text-red-500 dark:text-red-400"
   };
   const ActIcon = { create: PlusCircle, update: Package, delete: MinusCircle };
 
@@ -260,7 +292,7 @@ export default function Dashboard() {
                 <div className={`w-11 h-11 rounded-xl ${c.bg} ${c.text} flex items-center justify-center transition-all duration-300 group-hover:scale-110`}>
                   <Icon size="20" strokeWidth={1.5} />
                 </div>
-                <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold ${up ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-500"
+                <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold ${up ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-red-50 dark:bg-red-500/10 text-red-500 dark:text-red-400"
                   }`}>
                   {up ? <TrendingUp size="12" /> : <TrendingDown size="12" />}
                   {trend}
@@ -380,7 +412,7 @@ export default function Dashboard() {
                 </div>
                 <p className="text-xs text-content-muted mt-1">5 produk yang baru ditambahkan</p>
               </div>
-              <Link to="/admin/products" className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition">
+              <Link to="/admin/products" className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-500/10 transition">
                 Lihat semua
                 <ChevronRight size="14" />
               </Link>
@@ -389,7 +421,7 @@ export default function Dashboard() {
           <div className="divide-y divide-border/60">
             {recentProducts.length === 0 ? (
               <div className="py-12 text-center">
-                <Package size="40" className="mx-auto text-gray-200 mb-3" />
+                <Package size="40" className="mx-auto text-gray-200 dark:text-white/10 mb-3" />
                 <p className="text-sm text-content-muted">Belum ada produk</p>
               </div>
             ) : recentProducts.map((p, idx) => (
@@ -403,7 +435,7 @@ export default function Dashboard() {
                     {p.thumbnail ? (
                       <img src={p.thumbnail} alt="" className="w-10 h-10 rounded-xl object-cover border border-border shadow-sm" />
                     ) : (
-                      <div className="w-10 h-10 bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center">
+                      <div className="w-10 h-10 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-white/5 dark:to-white/10 rounded-xl flex items-center justify-center">
                         <Laptop size="16" className="text-content-muted" />
                       </div>
                     )}
@@ -442,8 +474,7 @@ export default function Dashboard() {
                 </div>
                 <p className="text-xs text-content-muted mt-1">Stok menipis, perlu restock!</p>
               </div>
-              <Link to="/admin/products" className="text-xs text-blue-600 hover:text-blue-700 font-medium flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition">
-                Kelola
+<Link to="/admin/products" className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium flex items-center gap-1 px-3 py-1.5 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-500/10 transition">                Kelola
                 <ChevronRight size="14" />
               </Link>
             </div>
@@ -451,11 +482,11 @@ export default function Dashboard() {
           <div className="divide-y divide-border/60">
             {lowStockProducts.length === 0 ? (
               <div className="py-12 text-center">
-                <Award size="40" className="mx-auto text-emerald-200 mb-3" />
+                <Award size="40" className="mx-auto text-emerald-200 dark:text-emerald-500/30 mb-3" />
                 <p className="text-sm text-content-muted">Semua stok dalam kondisi aman</p>
               </div>
             ) : lowStockProducts.map((p) => (
-              <div key={p.id} className="px-6 py-4 hover:bg-amber-50/30 transition-all duration-300">
+              <div key={p.id} className="px-6 py-4 hover:bg-amber-50/30 dark:hover:bg-amber-500/5 transition-all duration-300">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
                     <p className="text-sm font-semibold text-content">{p.name}</p>
@@ -463,15 +494,14 @@ export default function Dashboard() {
                   </div>
                   <div className="flex items-center gap-3">
                     <div className={`px-2 py-1 rounded-lg text-[11px] font-bold ${p.stock === 0
-                      ? "bg-red-100 text-red-600"
-                      : "bg-amber-100 text-amber-700"
+                      ? "bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400"
+                      : "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
                       }`}>
                       {p.stock === 0 ? "HABIS" : `${p.stock} unit`}
                     </div>
                     <Link
                       to={`/admin/products/edit/${p.id}`}
-                      className="text-xs text-blue-600 hover:text-blue-700 font-medium px-2 py-1 rounded hover:bg-blue-50 transition"
-                    >
+                      className="text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 font-medium px-2 py-1 rounded hover:bg-blue-50 dark:hover:bg-blue-500/10 transition"                    >
                       Edit
                     </Link>
                   </div>
@@ -499,21 +529,20 @@ export default function Dashboard() {
               <Sparkles size="18" className="text-amber-500" />
               <h2 className="text-base font-semibold text-content">Produk Premium</h2>
             </div>
-            <div className="px-2 py-1 bg-amber-50 rounded-lg">
-              <span className="text-[10px] font-semibold text-amber-600">Harga Tertinggi</span>
+            <div className="px-2 py-1 bg-amber-50 dark:bg-amber-500/10 rounded-lg">
+              <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400">Harga Tertinggi</span>
             </div>
           </div>
           <div className="space-y-3">
             {popularProducts.map((p, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3 p-3 rounded-xl hover:bg-gradient-to-r hover:from-gray-50 to-transparent transition-all duration-300 group"
-              >
+                className="flex items-center gap-3 p-3 rounded-xl hover:bg-surface-muted transition-all duration-300 group"              >
                 <div className="relative">
-                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold ${i === 0 ? "bg-amber-100 text-amber-700" :
-                    i === 1 ? "bg-gray-200 text-content-soft" :
-                      i === 2 ? "bg-orange-100 text-orange-700" :
-                        "bg-gray-100 text-content-muted"
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold ${i === 0 ? "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400" :
+                    i === 1 ? "bg-gray-200 dark:bg-white/10 text-content-soft" :
+                      i === 2 ? "bg-orange-100 dark:bg-orange-500/15 text-orange-700 dark:text-orange-400" :
+                        "bg-gray-100 dark:bg-white/5 text-content-muted"
                     }`}>
                     {i + 1}
                   </div>
@@ -561,15 +590,14 @@ export default function Dashboard() {
             <div className="absolute left-3 top-0 bottom-0 w-px bg-border"></div>
             <div className="space-y-4">
               {recentActivities.map((a, idx) => {
-                const Icon = ActIcon[a.type];
+                const Icon = ActIcon[a.type] || Package;
                 return (
                   <div key={a.id} className="relative flex items-start gap-3 pl-6 group animate-slide-left" style={{ animationDelay: `${idx * 100}ms` }}>
                     {/* Timeline dot */}
                     <div className="absolute left-0 top-1.5">
-                      <div className={`w-2 h-2 rounded-full ring-4 ring-white ${actColor[a.type].split(' ')[0].replace('bg-', 'bg-')}`}></div>
-                    </div>
-                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${actColor[a.type]} transition group-hover:scale-110`}>
-                      <Icon size="14" />
+                      <div className={`w-2 h-2 rounded-full ring-4 ring-surface ${(actColor[a.type] || actColor.update).split(' ')[0]}`}></div>             
+                      </div>
+                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${actColor[a.type] || actColor.update} transition group-hover:scale-110`}>                      <Icon size="14" />
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between flex-wrap gap-2">
@@ -592,7 +620,10 @@ export default function Dashboard() {
             </div>
           </div>
           {/* View all activities */}
-          <button className="mt-5 w-full py-2 text-center text-xs text-content-muted hover:text-content-soft font-medium rounded-xl hover:bg-surface-muted transition">
+          <button
+            onClick={openAllActivities}
+            className="mt-5 w-full py-2 text-center text-xs text-content-muted hover:text-content-soft font-medium rounded-xl hover:bg-surface-muted transition"
+          >
             Lihat semua aktivitas
           </button>
         </div>
@@ -604,6 +635,58 @@ export default function Dashboard() {
           Dashboard diperbarui secara real-time • Data akurat per {new Date().toLocaleTimeString('id-ID')}
         </p>
       </div>
+
+      {/* Modal Semua Aktivitas */}
+      {showAllActivities && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+          onClick={() => setShowAllActivities(false)}
+        >
+          <div
+            className="w-full max-w-lg max-h-[80vh] bg-surface border border-border rounded-2xl shadow-xl flex flex-col overflow-hidden animate-slide-up"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-border flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Activity size="18" className="text-content-soft" />
+                <h2 className="text-base font-semibold text-content">Semua Aktivitas</h2>
+              </div>
+              <button
+                onClick={() => setShowAllActivities(false)}
+                className="w-8 h-8 rounded-lg flex items-center justify-center text-content-muted hover:text-content hover:bg-surface-muted transition"
+              >
+                <X size="18" />
+              </button>
+            </div>
+            <div className="overflow-y-auto px-4 py-3 space-y-2">
+              {loadingActivities ? (
+                <div className="py-10 text-center text-sm text-content-muted">Memuat aktivitas…</div>
+              ) : allActivities.length === 0 ? (
+                <div className="py-10 text-center text-sm text-content-muted">Belum ada aktivitas tercatat</div>
+              ) : allActivities.map((a) => {
+                const Icon = ActIcon[a.type] || Package;
+                return (
+                  <div key={a.id} className="flex items-start gap-3 p-3 rounded-xl hover:bg-surface-muted transition">
+                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${actColor[a.type]}`}>
+                      <Icon size="15" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm text-content-soft">
+                        <span className="font-semibold">{a.action}</span>
+                        <span className="text-content-muted"> · {a.target}</span>
+                      </p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <UserCheck size="10" className="text-content-muted" />
+                        <p className="text-[10px] text-content-muted">{a.user} · {a.time}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import {
   Tag, Eye, CalendarDays, Check, Sparkles
 } from "lucide-react";
 import { getBrands, createBrand, updateBrand, deleteBrand } from "../services/AdminBrands";
+import { logActivity } from "../../services/activityLog";
 import { useToast } from "../context/ToastContext";
 import { useDebounce } from "../hooks/useDebounce";
 
@@ -270,19 +271,31 @@ export default function Brands() {
   }, [brands, debouncedSearch, sortBy]);
 
   const handleCreate = async (data) => {
-    try { await createBrand(data); showToast("Brand berhasil ditambahkan", "success"); setCreateOpen(false); load(); }
+    try {
+      await createBrand(data);
+      await logActivity({ action: "Menambahkan brand", target: data.name, type: "create" });
+      showToast("Brand berhasil ditambahkan", "success"); setCreateOpen(false); load();
+    }
     catch { showToast("Gagal menambahkan brand", "error"); }
   };
 
   const handleUpdate = async (data) => {
-    try { await updateBrand(selected.id, data); showToast("Brand berhasil diperbarui", "success"); setEditOpen(false); setSelected(null); load(); }
+    try {
+      await updateBrand(selected.id, data);
+      await logActivity({ action: "Mengupdate brand", target: data.name, type: "update" });
+      showToast("Brand berhasil diperbarui", "success"); setEditOpen(false); setSelected(null); load();
+    }
     catch { showToast("Gagal mengupdate brand", "error"); }
   };
 
   const handleDelete = async () => {
     if (!selected) return;
     setDeletingId(selected.id);
-    try { await deleteBrand(selected.id); showToast("Brand berhasil dihapus", "success"); setDeleteOpen(false); setSelected(null); load(); }
+    try {
+      await deleteBrand(selected.id);
+      await logActivity({ action: "Menghapus brand", target: selected.name, type: "delete" });
+      showToast("Brand berhasil dihapus", "success"); setDeleteOpen(false); setSelected(null); load();
+    }
     catch { showToast("Gagal menghapus brand", "error"); }
     finally { setDeletingId(null); }
   };
@@ -543,4 +556,4 @@ export default function Brands() {
       </div>
     </div>
   );
-}
+}

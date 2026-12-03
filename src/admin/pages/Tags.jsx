@@ -5,6 +5,7 @@ import {
   Eye, CalendarDays
 } from "lucide-react";
 import { getTags, createTag, updateTag, deleteTag } from "../services/AdminTags";
+import { logActivity } from "../../services/activityLog";
 import { useToast } from "../context/ToastContext";
 import { useDebounce } from "../hooks/useDebounce";
 
@@ -272,17 +273,29 @@ export default function Tags() {
   }, [tags, debouncedSearch, sortBy]);
 
   const handleCreate = async (data) => {
-    try { await createTag(data); showToast("Tag berhasil ditambahkan", "success"); setCreateOpen(false); load(); }
+    try {
+      await createTag(data);
+      await logActivity({ action: "Menambahkan tag", target: data.name, type: "create" });
+      showToast("Tag berhasil ditambahkan", "success"); setCreateOpen(false); load();
+    }
     catch { showToast("Gagal menambahkan tag", "error"); }
   };
   const handleUpdate = async (data) => {
-    try { await updateTag(selected.id, data); showToast("Tag berhasil diperbarui", "success"); setEditOpen(false); setSelected(null); load(); }
+    try {
+      await updateTag(selected.id, data);
+      await logActivity({ action: "Mengupdate tag", target: data.name, type: "update" });
+      showToast("Tag berhasil diperbarui", "success"); setEditOpen(false); setSelected(null); load();
+    }
     catch { showToast("Gagal mengupdate tag", "error"); }
   };
   const handleDelete = async () => {
     if (!selected) return;
     setDeletingId(selected.id);
-    try { await deleteTag(selected.id); showToast("Tag berhasil dihapus", "success"); setDeleteOpen(false); setSelected(null); load(); }
+    try {
+      await deleteTag(selected.id);
+      await logActivity({ action: "Menghapus tag", target: selected.name, type: "delete" });
+      showToast("Tag berhasil dihapus", "success"); setDeleteOpen(false); setSelected(null); load();
+    }
     catch { showToast("Gagal menghapus tag", "error"); }
     finally { setDeletingId(null); }
   };

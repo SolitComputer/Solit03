@@ -5,6 +5,7 @@ import { Edit3, Loader2 } from "lucide-react";
 import ProductForm from "../components/ProductForm";
 import { getProductById, updateProduct } from "../services/AdminProducts";
 import { useToast } from "../context/ToastContext";
+import { logActivity } from "../../services/activityLog";
 
 export default function EditProducts() {
   const { id } = useParams();
@@ -63,6 +64,7 @@ export default function EditProducts() {
         normal_price: form.normal_price ? Number(form.normal_price) : null,
         stock: Number(form.stock)
       });
+      await logActivity({ action: "Mengupdate produk", target: form.name, type: "update" });
       showToast("Produk berhasil diperbarui", "success");
       setTimeout(() => {
         navigate("/admin/products");
@@ -112,4 +114,4 @@ export default function EditProducts() {
       />
     </section>
   );
-}
+}

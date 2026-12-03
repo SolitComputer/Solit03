@@ -6,6 +6,7 @@ import {
   Folder, Files, Eye, CalendarDays
 } from "lucide-react";
 import { getCategories, createCategory, updateCategory, deleteCategory } from "../services/AdminCategories";
+import { logActivity } from "../../services/activityLog";
 import { useToast } from "../context/ToastContext";
 import { useDebounce } from "../hooks/useDebounce";
 
@@ -103,12 +104,12 @@ function CategoryModal({ isOpen, onClose, onSubmit, title, initialData, isEditin
           <div className="absolute top-0 left-0 right-0 h-1 bg-blue-600" />
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 bg-blue-100 rounded-lg">
+              <div className="p-1.5 bg-blue-100 dark:bg-blue-500/15 rounded-lg">
                 <Layers3 size={16} className="text-blue-600" />
               </div>
               <h2 className="text-base font-bold text-content">{title}</h2>
             </div>
-            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 transition-all duration-200 text-content-muted hover:text-content-soft">
+            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-surface-muted transition-all duration-200 text-content-muted hover:text-content-soft">
               <X size={16} />
             </button>
           </div>
@@ -164,8 +165,8 @@ function CategoryModal({ isOpen, onClose, onSubmit, title, initialData, isEditin
                   onClick={() => handleIconSelect(opt.value)}
                   className={`flex flex-col items-center gap-1 p-2 rounded-xl transition-all duration-200
                     ${form.icon === opt.value 
-                      ? `bg-blue-50 ring-2 ring-blue-500 shadow-md transform scale-105` 
-                      : "bg-surface-muted border-2 border-border hover:bg-gray-100 hover:border-border"}`}>
+                      ? `bg-blue-50 dark:bg-blue-500/15 ring-2 ring-blue-500 shadow-md transform scale-105` 
+                      : "bg-surface-muted border-2 border-border hover:bg-gray-100 dark:hover:bg-white/5 hover:border-border"}`}>
                   <opt.Icon className="w-6 h-6" aria-hidden="true" />
                   <span className={`text-[10px] font-medium ${form.icon === opt.value ? "text-blue-600 font-bold" : "text-content-muted"}`}>
                     {opt.value}
@@ -176,7 +177,7 @@ function CategoryModal({ isOpen, onClose, onSubmit, title, initialData, isEditin
           </div>
 
           {/* Preview Card */}
-          <div className="border-2 border-blue-200 rounded-xl p-4 bg-blue-50/50">
+          <div className="border-2 border-blue-200 dark:border-blue-500/30 rounded-xl p-4 bg-blue-50/50 dark:bg-blue-500/10">
             <p className="text-xs font-semibold text-content-soft mb-2">Preview Kategori</p>
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md bg-surface">
@@ -292,17 +293,28 @@ export default function Categories() {
   }, [categories, debouncedSearch, sortBy]);
 
   const handleCreate = async (data) => {
-    try { await createCategory(data); showToast("Kategori berhasil ditambahkan", "success"); setCreateOpen(false); load(); }
+    try {
+      await createCategory(data);
+      await logActivity({ action: "Menambahkan kategori", target: data.name, type: "create" });
+      showToast("Kategori berhasil ditambahkan", "success"); setCreateOpen(false); load();
+    }
     catch { showToast("Gagal menambahkan kategori", "error"); }
   };
   const handleUpdate = async (data) => {
-    try { await updateCategory(selected.id, data); showToast("Kategori berhasil diperbarui", "success"); setEditOpen(false); setSelected(null); load(); }
-    catch { showToast("Gagal mengupdate kategori", "error"); }
+    try {
+      await updateCategory(selected.id, data);
+      await logActivity({ action: "Mengupdate kategori", target: data.name, type: "update" });
+      showToast("Kategori berhasil diperbarui", "success"); setEditOpen(false); setSelected(null); load();
+    }    catch { showToast("Gagal mengupdate kategori", "error"); }
   };
   const handleDelete = async () => {
     if (!selected) return;
     setDeletingId(selected.id);
-    try { await deleteCategory(selected.id); showToast("Kategori berhasil dihapus", "success"); setDeleteOpen(false); setSelected(null); load(); }
+    try {
+      await deleteCategory(selected.id);
+      await logActivity({ action: "Menghapus kategori", target: selected.name, type: "delete" });
+      showToast("Kategori berhasil dihapus", "success"); setDeleteOpen(false); setSelected(null); load();
+    }
     catch { showToast("Gagal menghapus kategori", "error"); }
     finally { setDeletingId(null); }
   };

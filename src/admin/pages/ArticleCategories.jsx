@@ -6,6 +6,7 @@ import {
 import {
   getArticleCategories, createArticleCategory, updateArticleCategory, deleteArticleCategory,
 } from "../services/AdminArticleCategories";
+import { logActivity } from "../../services/activityLog";
 import { useToast } from "../context/ToastContext";
 import { useDebounce } from "../hooks/useDebounce";
 
@@ -231,6 +232,7 @@ export default function ArticleCategories() {
   const handleCreate = async (data) => {
     try { 
       await createArticleCategory(data); 
+       await logActivity({ action: "Menambahkan kategori artikel", target: data.name, type: "create" });
       showToast("Kategori berhasil ditambahkan", "success"); 
       setCreateOpen(false); 
       load(); 
@@ -242,6 +244,7 @@ export default function ArticleCategories() {
   const handleUpdate = async (data) => {
     try { 
       await updateArticleCategory(selected.id, data); 
+            await logActivity({ action: "Mengupdate kategori artikel", target: data.name, type: "update" });
       showToast("Kategori berhasil diperbarui", "success"); 
       setEditOpen(false); 
       setSelected(null); 
@@ -256,6 +259,7 @@ export default function ArticleCategories() {
     setDeletingId(selected.id);
     try { 
       await deleteArticleCategory(selected.id); 
+            await logActivity({ action: "Menghapus kategori artikel", target: selected.name, type: "delete" });p
       showToast("Kategori berhasil dihapus", "success"); 
       setDeleteOpen(false); 
       setSelected(null); 
