@@ -104,37 +104,52 @@ export default function CookieTracking() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
-          Cookie Consent Tracking
-        </h1>
-        <p className="text-sm text-content-muted mt-1">Pantau preferensi cookie yang dipilih pengunjung situs</p>
+      <div className="flex items-start gap-3">
+        <div className="hidden sm:flex w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-white items-center justify-center shadow-lg shadow-blue-500/20 shrink-0">
+          <Cookie size={22} strokeWidth={1.5} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h1 className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blue-600 to-blue-800 bg-clip-text text-transparent">
+            Cookie Consent Tracking
+          </h1>
+          <p className="text-xs sm:text-sm text-content-muted mt-0.5 sm:mt-1">
+            Pantau preferensi cookie yang dipilih pengunjung situs
+          </p>
+        </div>
       </div>
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {loading
           ? [1, 2, 3, 4].map((i) => (
-              <div key={i} className="bg-surface border border-border rounded-2xl p-5 shadow-sm space-y-3">
-                <Skeleton className="w-10 h-10 rounded-xl" />
-                <Skeleton className="w-20 h-3" />
-                <Skeleton className="w-14 h-6" />
+              <div key={i} className="bg-surface border border-border rounded-2xl p-3 sm:p-5 shadow-sm space-y-2 sm:space-y-3">
+                <Skeleton className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl" />
+                <Skeleton className="w-16 sm:w-20 h-3" />
+                <Skeleton className="w-12 sm:w-14 h-6" />
               </div>
             ))
           : cards.map(({ label, value, icon: Icon, color, pct }) => {
               const c = colorMap[color];
               return (
-                <div key={label} className="bg-surface border border-border rounded-2xl p-5 shadow-sm">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className={`w-11 h-11 rounded-xl ${c.bg} ${c.text} flex items-center justify-center`}>
-                      <Icon size={20} strokeWidth={1.5} />
+                <div
+                  key={label}
+                  className="group bg-surface border border-border rounded-2xl p-3 sm:p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
+                >
+                  <div className="flex items-center justify-between mb-3 sm:mb-4">
+                    <div className={`w-9 h-9 sm:w-11 sm:h-11 rounded-xl ${c.bg} ${c.text} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                      <Icon size={18} strokeWidth={1.5} className="sm:w-5 sm:h-5" />
                     </div>
-                    <span className={`text-[10px] font-semibold px-2 py-1 rounded-full ${c.bg} ${c.text}`}>{pct}%</span>
+                    <span className={`text-[9px] sm:text-[10px] font-semibold px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full ${c.bg} ${c.text}`}>
+                      {pct}%
+                    </span>
                   </div>
-                  <p className="text-[11px] text-content-muted font-medium uppercase tracking-wider">{label}</p>
-                  <p className="text-2xl font-bold text-content mt-1">{value.toLocaleString()}</p>
-                  <div className="mt-3 h-1 bg-gray-100 rounded-full overflow-hidden">
-                    <div className={`h-full bg-gradient-to-r ${c.bar} rounded-full`} style={{ width: `${pct}%` }} />
+                  <p className="text-[10px] sm:text-[11px] text-content-muted font-medium uppercase tracking-wider line-clamp-1">{label}</p>
+                  <p className="text-lg sm:text-2xl font-bold text-content mt-0.5 sm:mt-1">{value.toLocaleString()}</p>
+                  <div className="mt-2 sm:mt-3 h-1 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full bg-gradient-to-r ${c.bar} rounded-full transition-all duration-700`}
+                      style={{ width: `${pct}%` }}
+                    />
                   </div>
                 </div>
               );
@@ -143,28 +158,40 @@ export default function CookieTracking() {
 
       <div className="grid lg:grid-cols-3 gap-5">
         {/* Trend chart */}
-        <div className="lg:col-span-2 bg-surface border border-border rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center gap-2 mb-6">
-            <BarChart3 size={18} className="text-content-soft" />
-            <h2 className="text-base font-semibold text-content">Tren 7 Hari Terakhir</h2>
+        <div className="lg:col-span-2 bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-sm">
+          <div className="flex items-center justify-between gap-2 mb-4 sm:mb-6">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
+                <BarChart3 size={16} strokeWidth={1.5} />
+              </div>
+              <h2 className="text-sm sm:text-base font-semibold text-content">Tren 7 Hari Terakhir</h2>
+            </div>
+            <span className="text-[10px] sm:text-xs text-content-muted hidden sm:inline">
+              Total: {stats.trend.reduce((a, b) => a + b.count, 0).toLocaleString()}
+            </span>
           </div>
           {loading ? (
-            <Skeleton className="w-full h-40" />
+            <Skeleton className="w-full h-32 sm:h-40" />
           ) : (
-            <div className="flex items-end gap-3 h-40">
+            <div className="flex items-end gap-1.5 sm:gap-3 h-32 sm:h-40">
               {stats.trend.map((t) => {
                 const heightPct = Math.max((t.count / maxTrend) * 100, t.count > 0 ? 6 : 2);
+                const isToday = t.day === new Date().toISOString().slice(0, 10);
                 return (
-                  <div key={t.day} className="flex-1 flex flex-col items-center gap-2">
-                    <div className="w-full flex-1 flex items-end">
+                  <div key={t.day} className="flex-1 flex flex-col items-center gap-1 sm:gap-2 group">
+                    <div className="w-full flex-1 flex items-end relative">
                       <div
-                        className="w-full bg-gradient-to-t from-blue-600 to-blue-400 rounded-t-lg transition-all duration-500"
+                        className={`w-full rounded-t-md sm:rounded-t-lg transition-all duration-500 group-hover:opacity-80 ${
+                          isToday
+                            ? "bg-gradient-to-t from-blue-700 to-blue-500 ring-2 ring-blue-400/40"
+                            : "bg-gradient-to-t from-blue-600 to-blue-400"
+                        }`}
                         style={{ height: `${heightPct}%` }}
                         title={`${t.count} consent`}
                       />
                     </div>
-                    <span className="text-[10px] text-content-muted font-semibold">{t.count}</span>
-                    <span className="text-[10px] text-content-muted">
+                    <span className="text-[9px] sm:text-[10px] text-content-muted font-semibold">{t.count}</span>
+                    <span className="text-[9px] sm:text-[10px] text-content-muted">
                       {new Date(t.day).toLocaleDateString("id-ID", { day: "numeric", month: "short" })}
                     </span>
                   </div>
@@ -175,10 +202,12 @@ export default function CookieTracking() {
         </div>
 
         {/* Opt-in breakdown */}
-        <div className="bg-surface border border-border rounded-2xl p-6 shadow-sm">
-          <div className="flex items-center gap-2 mb-5">
-            <Activity size={18} className="text-content-soft" />
-            <h2 className="text-base font-semibold text-content">Opt-in Kategori</h2>
+        <div className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-sm">
+          <div className="flex items-center gap-2 mb-4 sm:mb-5">
+            <div className="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center">
+              <Activity size={16} strokeWidth={1.5} />
+            </div>
+            <h2 className="text-sm sm:text-base font-semibold text-content">Opt-in Kategori</h2>
           </div>
           {loading ? (
             <div className="space-y-4">
@@ -212,8 +241,17 @@ export default function CookieTracking() {
 
       {/* Log table */}
       <div className="bg-surface border border-border rounded-2xl shadow-sm overflow-hidden">
-<div className="px-5 py-4 border-b-2 border-border flex items-center justify-between bg-surface-muted">          <p className="text-sm font-bold text-content-soft">Log Consent</p>
-<p className="text-xs font-semibold text-content-muted bg-surface-muted px-2 py-1 rounded-lg">{total} tercatat</p>        </div>
+        <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-border flex items-center justify-between bg-surface-muted/50">
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center">
+              <Cookie size={14} strokeWidth={1.5} />
+            </div>
+            <p className="text-xs sm:text-sm font-bold text-content-soft">Log Consent</p>
+          </div>
+          <span className="text-[10px] sm:text-xs font-semibold text-content-muted bg-surface px-2 py-1 rounded-lg border border-border">
+            {total.toLocaleString()} tercatat
+          </span>
+        </div>
 
         {logLoading ? (
           <div className="divide-y divide-gray-100">
@@ -230,64 +268,108 @@ export default function CookieTracking() {
             <Cookie size={40} className="mx-auto text-gray-200 mb-3" />
             <p className="text-sm text-content-muted">Belum ada data consent yang tercatat</p>
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wider text-content-muted border-b border-border">
-                  <th className="px-5 py-3 font-semibold">Waktu</th>
-                  <th className="px-5 py-3 font-semibold">Aksi</th>
-                  <th className="px-5 py-3 font-semibold">Analitik</th>
-                  <th className="px-5 py-3 font-semibold">Marketing</th>
-                  <th className="px-5 py-3 font-semibold">Halaman</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-50">
-                {log.map((r) => {
-                  const badge = actionBadge[r.action] || actionBadge.custom;
-                  return (
-                    <tr key={r.id} className="hover:bg-surface-muted/80 transition">
-                      <td className="px-5 py-3 text-xs text-content-muted whitespace-nowrap">
+         ) : (
+          <>
+            {/* Desktop: Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-[11px] uppercase tracking-wider text-content-muted border-b border-border bg-surface-muted/30">
+                    <th className="px-5 py-3 font-semibold">Waktu</th>
+                    <th className="px-5 py-3 font-semibold">Aksi</th>
+                    <th className="px-5 py-3 font-semibold">Analitik</th>
+                    <th className="px-5 py-3 font-semibold">Marketing</th>
+                    <th className="px-5 py-3 font-semibold">Halaman</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/50">
+                  {log.map((r) => {
+                    const badge = actionBadge[r.action] || actionBadge.custom;
+                    return (
+                      <tr key={r.id} className="hover:bg-surface-muted/60 transition">
+                        <td className="px-5 py-3 text-xs text-content-muted whitespace-nowrap">
+                          {new Date(r.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
+                        </td>
+                        <td className="px-5 py-3">
+                          <span className={`text-[11px] font-semibold px-2 py-1 rounded-full ${badge.cls}`}>{badge.label}</span>
+                        </td>
+                        <td className="px-5 py-3 text-xs">
+                          {r.analytics ? <span className="text-emerald-600 font-semibold">Ya</span> : <span className="text-content-muted">Tidak</span>}
+                        </td>
+                        <td className="px-5 py-3 text-xs">
+                          {r.marketing ? <span className="text-emerald-600 font-semibold">Ya</span> : <span className="text-content-muted">Tidak</span>}
+                        </td>
+                        <td className="px-5 py-3 text-xs text-content-muted max-w-[220px] truncate">
+                          <span className="inline-flex items-center gap-1">
+                            <Globe size={12} className="text-gray-300 shrink-0" />
+                            <span className="truncate">{r.page_url || "-"}</span>
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile: Card list */}
+            <div className="md:hidden divide-y divide-border/50">
+              {log.map((r) => {
+                const badge = actionBadge[r.action] || actionBadge.custom;
+                return (
+                  <div key={r.id} className="p-4 space-y-3 hover:bg-surface-muted/40 transition">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className={`text-[10px] font-semibold px-2 py-1 rounded-full ${badge.cls}`}>
+                        {badge.label}
+                      </span>
+                      <span className="text-[10px] text-content-muted text-right shrink-0">
                         {new Date(r.created_at).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
-                      </td>
-                      <td className="px-5 py-3">
-                        <span className={`text-[11px] font-semibold px-2 py-1 rounded-full ${badge.cls}`}>{badge.label}</span>
-                      </td>
-                      <td className="px-5 py-3 text-xs">
-                        {r.analytics ? <span className="text-emerald-600 font-semibold">Ya</span> : <span className="text-content-muted">Tidak</span>}
-                      </td>
-                      <td className="px-5 py-3 text-xs">
-                        {r.marketing ? <span className="text-emerald-600 font-semibold">Ya</span> : <span className="text-content-muted">Tidak</span>}
-                      </td>
-                      <td className="px-5 py-3 text-xs text-content-muted">
-                        <span className="inline-flex items-center gap-1">
-                          <Globe size={12} className="text-gray-300" />
-                          {r.page_url || "-"}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="rounded-lg bg-surface-muted/50 px-3 py-2">
+                        <p className="text-[9px] uppercase tracking-wider text-content-muted font-semibold">Analitik</p>
+                        <p className="text-xs font-semibold mt-0.5">
+                          {r.analytics ? <span className="text-emerald-600">✓ Ya</span> : <span className="text-content-muted">✗ Tidak</span>}
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-surface-muted/50 px-3 py-2">
+                        <p className="text-[9px] uppercase tracking-wider text-content-muted font-semibold">Marketing</p>
+                        <p className="text-xs font-semibold mt-0.5">
+                          {r.marketing ? <span className="text-emerald-600">✓ Ya</span> : <span className="text-content-muted">✗ Tidak</span>}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[11px] text-content-muted min-w-0">
+                      <Globe size={11} className="text-gray-400 shrink-0" />
+                      <span className="truncate">{r.page_url || "-"}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
 
-        {totalPages > 1 && (
-          <div className="px-5 py-4 border-t-2 border-border bg-surface-muted flex items-center justify-between">
-            <p className="text-xs font-medium text-content-soft">Halaman {page} dari {totalPages}</p>
-            <div className="flex items-center gap-2">
+         {totalPages > 1 && (
+          <div className="px-4 sm:px-5 py-3 sm:py-4 border-t border-border bg-surface-muted/50 flex items-center justify-between gap-3">
+            <p className="text-[11px] sm:text-xs font-medium text-content-soft">
+              Halaman <span className="font-bold text-content">{page}</span> dari <span className="font-bold text-content">{totalPages}</span>
+            </p>
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <button
                 onClick={() => setPage((p) => Math.max(p - 1, 1))}
                 disabled={page === 1}
-                className="p-2 rounded-lg border-2 border-border bg-surface text-content-soft hover:bg-surface-muted disabled:opacity-30 disabled:cursor-not-allowed"
+                className="p-1.5 sm:p-2 rounded-lg border border-border bg-surface text-content-soft hover:bg-surface-muted active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed transition"
+                aria-label="Halaman sebelumnya"
               >
                 <ChevronLeft size={14} />
               </button>
               <button
                 onClick={() => setPage((p) => Math.min(p + 1, totalPages))}
                 disabled={page === totalPages}
-                className="p-2 rounded-lg border-2 border-border bg-surface text-content-soft hover:bg-surface-muted disabled:opacity-30 disabled:cursor-not-allowed"
+                className="p-1.5 sm:p-2 rounded-lg border border-border bg-surface text-content-soft hover:bg-surface-muted active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed transition"
+                aria-label="Halaman selanjutnya"
               >
                 <ChevronRight size={14} />
               </button>
