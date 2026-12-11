@@ -11,6 +11,11 @@ const SLIDE_MS_PREP = 15_000;  // durasi slide Penyiapan Barang (15 detik)
 const SLIDE_MS_SVC  = 10_000;  // durasi slide Service (10 detik)
 const PER_PAGE = 5;        // customer per panel per slide
 
+// ── Video promosi di Mode Display ──
+const PROMO_VIDEO_SRC = "/promo.mp4"; // taruh file video di /public/promo.mp4
+const VIDEO_KEY = "__promo_video__";  // key khusus buat slide video
+const PROMO_MAX_SEC = 60;             // video promo diputar maksimal 60 detik
+
 // ── Teks berjalan di bawah Mode Display ──
 const RUNNING_TEXT = [
   "SOLIT 03 — Jual Beli & Service Laptop Second Terpercaya di Depok",
@@ -386,6 +391,7 @@ function useTTS() {
   const [enabled, setEnabled] = useState(false);
   const [volume, setVolume] = useState(0.8);
   const [unlocked, setUnlocked] = useState(false);
+  const [speaking, setSpeaking] = useState(false); // true selama AI (TTS) lagi ngomong
 
   const queueRef = useRef([]);
   const isSpeakingRef = useRef(false);
@@ -487,6 +493,7 @@ function useTTS() {
   const stopAll = useCallback(() => {
     queueRef.current = [];
     isSpeakingRef.current = false;
+    setSpeaking(false);
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
     const audio = chimeRef.current;
     if (audio) {
@@ -499,6 +506,7 @@ function useTTS() {
     if (typeof speechSynthesis === "undefined") return;
 
     isSpeakingRef.current = true;
+    setSpeaking(true);
     const { text, withChime } = queueRef.current.shift();
 
     if (withChime) {
@@ -513,9 +521,8 @@ function useTTS() {
     const voices = speechSynthesis.getVoices();
     const idVoice = voices.find((v) => v.lang === "id-ID" || v.lang.startsWith("id"));
     if (idVoice) u.voice = idVoice;
-
-    u.onend = () => { isSpeakingRef.current = false; processQueue(); };
-    u.onerror = () => { isSpeakingRef.current = false; processQueue(); };
+    u.onend = () => { isSpeakingRef.current = false; if (queueRef.current.length === 0) setSpeaking(false); processQueue(); };
+    u.onerror = () => { isSpeakingRef.current = false; if (queueRef.current.length === 0) setSpeaking(false); processQueue(); };
     speechSynthesis.speak(u);
   }, [playChime]);
 
@@ -576,7 +583,7 @@ function useTTS() {
 
   const isSpeaking = useCallback(() => isSpeakingRef.current || queueRef.current.length > 0, []);
 
-  return { enabled, setEnabled, volume, setVolume, unlock, unlocked, detectChanges, enqueue, isSpeaking, stopAll };
+  return { enabled, setEnabled, volume, setVolume, unlock, unlocked, detectChanges, enqueue, isSpeaking, speaking, stopAll };
 }
 
 // ═══════════════════════════════════════════
@@ -672,10 +679,17 @@ export default function CekAntrian() {
     pages.forEach((page, pi) => {
       page.items.forEach((card) => map.push({ pageIdx: pi, card }));
     });
+    // Slide video promosi ditaruh di akhir siklus — cuma kalau ada antrian
+    if (map.length > 0) {
+      map.push({ pageIdx: -1, card: { key: VIDEO_KEY, source: "video", step: -1 } });
+    }
     return map;
   }, [pages]);
   const totalSlides = slideMap.length || 1;
   const prevCardMapRef = useRef(null);
+  const returnToVideoRef = useRef(false); // true = minta balik ke slide video setelah TTS selesai
+  const promoVideoRef = useRef(null);     // elemen <video> promo
+  const videoTimeRef = useRef(0);         // simpan posisi video biar lanjut, bukan ngulang
 
   const slideMapRef = useRef(slideMap);
   slideMapRef.current = slideMap;
@@ -688,10 +702,15 @@ export default function CekAntrian() {
     const currentMap = new Map(slideMap.map(s => [s.card.key, s.card.step]));
 
     if (prevCardMapRef.current !== null) {
+      // Posisi slide saat update ini datang — lagi di video atau enggak?
+      const curr = slideMap[slideIdxRef.current % slideMap.length];
+      const wasOnVideo = curr?.card?.source === "video";
+
       const newIdx = slideMap.findIndex(s => !prevCardMapRef.current.has(s.card.key));
       if (newIdx !== -1) {
         const c = slideMap[newIdx].card;
         setSlideIdx(newIdx);
+        if (wasOnVideo) returnToVideoRef.current = true;
         const srcLabel = c.source === "prep" ? "penyiapan barang" : "servis";
         tts.enqueue(
           `${srcLabel === "penyiapan barang" ? "Penyiapan barang" : "Servis"} baru masuk. Customer ${c.nama}, laptop ${c.device}.`,
@@ -705,6 +724,7 @@ export default function CekAntrian() {
         if (changedIdx !== -1) {
           const c = slideMap[changedIdx].card;
           setSlideIdx(changedIdx);
+          if (wasOnVideo) returnToVideoRef.current = true;
           if (c.source === "prep") {
             tts.enqueue(
               `Perhatian, update penyiapan barang. Atas nama ${c.nama}, perangkat ${c.device}, barang anda ${c.step === 2 ? 'sudah diselesaikan' : `sedang ${c.labels[c.step]}`}.`,
@@ -729,9 +749,14 @@ export default function CekAntrian() {
     const tick = () => {
       const sm = slideMapRef.current;
       const current = sm[slideIdxRef.current % sm.length];
-      const delay = current?.card?.source === "service" ? SLIDE_MS_SVC : SLIDE_MS_PREP;
+      const isVideo = current?.card?.source === "video";
+      // Slide video: timer nggak mindahin — biar onEnded video yang mutusin.
+      // Tetap ngetik tiap 1 dtk biar begitu balik ke kartu, timing normal nyala lagi.
+      const delay = isVideo ? 1000 : (current?.card?.source === "service" ? SLIDE_MS_SVC : SLIDE_MS_PREP);
       timer = setTimeout(() => {
-        if (!tts.isSpeaking()) {
+        const nowSlide = slideMapRef.current[slideIdxRef.current % slideMapRef.current.length];
+        const stillVideo = nowSlide?.card?.source === "video";
+        if (!stillVideo && !tts.isSpeaking() && !returnToVideoRef.current) {
           setSlideIdx((i) => (i + 1) % totalSlides);
         }
         tick();
@@ -740,11 +765,37 @@ export default function CekAntrian() {
     tick();
     return () => clearTimeout(timer);
   }, [magnify, totalSlides]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Balik ke slide video begitu AI (TTS) selesai ngomong — cuma kalau tadi lagi di video
+  useEffect(() => {
+    if (!magnify) return;
+    if (tts.speaking) return;            // tunggu AI kelar ngomong
+    if (!returnToVideoRef.current) return;
+    returnToVideoRef.current = false;
+    const vIdx = slideMapRef.current.findIndex(s => s.card.key === VIDEO_KEY);
+    if (vIdx !== -1) setSlideIdx(vIdx);
+  }, [tts.speaking, magnify]);
+
+  // Kontrol video: main + unmute kalau slide video & TTS diam; selain itu mute
+  useEffect(() => {
+    const v = promoVideoRef.current;
+    if (!v) return;
+    const cur = slideMapRef.current[slideIdxRef.current % (slideMapRef.current.length || 1)];
+    const onVideo = cur?.card?.source === "video";
+    if (onVideo && !tts.speaking) {
+      v.muted = false;
+      const p = v.play();
+      if (p && typeof p.catch === "function") p.catch(() => { v.muted = true; v.play().catch(() => {}); });
+    } else {
+      v.muted = true;
+    }
+  }, [slideIdx, tts.speaking]);
+
   useEffect(() => { if (slideIdx >= totalSlides) setSlideIdx(0); }, [totalSlides, slideIdx]);
 
   // Enter/exit fullscreen
   const enter = useCallback(async () => {
     setSlideIdx(0); setMagnify(true); prevCardMapRef.current = null;
+    returnToVideoRef.current = false; videoTimeRef.current = 0;
     tts.unlock();
     tts.setEnabled(true);
     try { await rootRef.current?.requestFullscreen?.(); } catch { }
@@ -762,7 +813,8 @@ export default function CekAntrian() {
 
   // Panel kiri & kanan
   const currentSlide = slideMap.length > 0 ? slideMap[slideIdx % slideMap.length] : null;
-  const leftCard = currentSlide?.card ?? null;
+  const isVideoSlide = currentSlide?.card?.source === "video";
+  const leftCard = currentSlide && !isVideoSlide ? currentSlide.card : null;
   const rightPage = currentSlide ? pages[currentSlide.pageIdx] : null;
   const rightAllCards = rightPage ? (rightPage.source === "prep" ? prepCards : svcCards) : [];
   const rightLabels = rightPage?.source === "prep"
@@ -908,6 +960,32 @@ export default function CekAntrian() {
                 <button onClick={exit} className="mt-10 inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/[0.06] dark:hover:bg-white/[0.1] text-slate-500 dark:text-white/60 text-base font-semibold transition-colors border border-slate-200 dark:border-white/[0.08]">
                   <X size={18} /> Keluar Mode Display
                 </button>
+              </div>
+            ) : isVideoSlide ? (
+              /* ═══ SLIDE VIDEO PROMOSI ═══ */
+              <div className="flex-1 flex items-center justify-center min-h-0 relative overflow-hidden px-6 xl:px-10 py-4">
+                <video
+                  ref={promoVideoRef}
+                  src={PROMO_VIDEO_SRC}
+                  autoPlay
+                  playsInline
+                  onLoadedMetadata={(e) => { if (videoTimeRef.current) { try { e.currentTarget.currentTime = videoTimeRef.current; } catch {} } }}
+                  onTimeUpdate={(e) => {
+                    const t = e.currentTarget.currentTime;
+                    videoTimeRef.current = t;
+                    if (t >= PROMO_MAX_SEC) {            // cukup 1 menit, lanjut ke antrian
+                      videoTimeRef.current = 0;
+                      setSlideIdx((i) => (i + 1) % totalSlides);
+                    }
+                  }}
+                  onEnded={() => { videoTimeRef.current = 0; setSlideIdx((i) => (i + 1) % totalSlides); }}
+                  onError={() => { setSlideIdx((i) => (i + 1) % totalSlides); }}
+                  className="max-w-full max-h-full w-auto h-auto rounded-2xl shadow-2xl object-contain bg-black"
+                />
+                <div className="absolute top-5 left-6 xl:left-10 flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/40 backdrop-blur-sm border border-white/10">
+                  <span className="w-2 h-2 rounded-full bg-[#2391FF] animate-pulse" />
+                  <span className="text-white/80 text-xs xl:text-sm font-bold tracking-[0.2em] uppercase">Promo • SOLIT 03</span>
+                </div>
               </div>
             ) : (
               <div className="flex-1 flex overflow-hidden min-h-0">
