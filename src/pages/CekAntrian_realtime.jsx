@@ -982,10 +982,6 @@ export default function CekAntrian() {
                   onError={() => { setSlideIdx((i) => (i + 1) % totalSlides); }}
                   className="max-w-full max-h-full w-auto h-auto rounded-2xl shadow-2xl object-contain bg-black"
                 />
-                <div className="absolute top-5 left-6 xl:left-10 flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/40 backdrop-blur-sm border border-white/10">
-                  <span className="w-2 h-2 rounded-full bg-[#2391FF] animate-pulse" />
-                  <span className="text-white/80 text-xs xl:text-sm font-bold tracking-[0.2em] uppercase">Promo • SOLIT 03</span>
-                </div>
               </div>
             ) : (
               <div className="flex-1 flex overflow-hidden min-h-0">
