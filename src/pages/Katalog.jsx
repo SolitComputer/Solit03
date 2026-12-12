@@ -926,7 +926,11 @@ function ProductScreen({
     let result = [...products];
 
     if (selectedCategory) {
-      result = result.filter(p => p.category_id === selectedCategory.id);
+      result = result.filter(p =>
+        Array.isArray(p.category_ids)
+          ? p.category_ids.includes(selectedCategory.id)
+          : p.category_id === selectedCategory.id
+      );
     }
     if (selectedBrand) {
       result = result.filter(p => p.brand_id === selectedBrand.id);
@@ -1438,15 +1442,17 @@ export default function Katalog() {
       }
 
       const productIds = productsRes.data.map(p => p.id);
-      let specs = [], images = [];
+      let specs = [], images = [], productCats = [];
 
       if (productIds.length) {
-        const [specsRes, imagesRes] = await Promise.all([
+        const [specsRes, imagesRes, pcRes] = await Promise.all([
           supabase.from("product_specs").select("*").in("product_id", productIds),
           supabase.from("product_images").select("*").in("product_id", productIds),
+          supabase.from("product_categories").select("*").in("product_id", productIds),
         ]);
         if (!specsRes.error) specs = specsRes.data || [];
         if (!imagesRes.error) images = imagesRes.data || [];
+        if (!pcRes.error) productCats = pcRes.data || [];
       }
 
       const productTagsMap = {};
@@ -1455,14 +1461,19 @@ export default function Katalog() {
         productTagsMap[pt.product_id].push(pt);
       });
 
-      const enriched = productsRes.data.map(p => ({
-        ...p,
-        brands: brandsRes.data.find(b => b.id === p.brand_id) || null,
-        categories: categoriesRes.data.find(c => c.id === p.category_id) || null,
-        product_specs: specs.filter(s => s.product_id === p.id),
-        product_images: images.filter(i => i.product_id === p.id),
-        product_tags: productTagsMap[p.id] || [],
-      }));
+      const enriched = productsRes.data.map(p => {
+        const extraCatIds = productCats.filter(pc => pc.product_id === p.id).map(pc => pc.category_id);
+        const category_ids = [...new Set([p.category_id, ...extraCatIds].filter(v => v != null))];
+        return {
+          ...p,
+          brands: brandsRes.data.find(b => b.id === p.brand_id) || null,
+          categories: categoriesRes.data.find(c => c.id === p.category_id) || null,
+          category_ids,
+          product_specs: specs.filter(s => s.product_id === p.id),
+          product_images: images.filter(i => i.product_id === p.id),
+          product_tags: productTagsMap[p.id] || [],
+        };
+      });
 
       setCategories(categoriesRes.data || []);
       setBrands(brandsRes.data || []);
@@ -1496,6 +1507,7 @@ export default function Katalog() {
       .on("postgres_changes", { event: "*", schema: "public", table: "categories" }, () => loadData())
       .on("postgres_changes", { event: "*", schema: "public", table: "tags" }, () => loadData())
       .on("postgres_changes", { event: "*", schema: "public", table: "product_tags" }, () => loadData())
+      .on("postgres_changes", { event: "*", schema: "public", table: "product_categories" }, () => loadData())
       .subscribe();
 
     return () => supabase.removeChannel(channel);
