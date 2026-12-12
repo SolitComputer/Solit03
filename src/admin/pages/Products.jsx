@@ -8,6 +8,7 @@ import {
   Star, Sparkles, Clock, Award, Zap
 } from "lucide-react";
 import { getProductsPaginated, deleteProduct } from "../services/AdminProducts";
+import { logActivity } from "../../services/activityLog";
 import { supabase } from "../../services/supabase";
 import { useDebounce } from "../hooks/useDebounce";
 import { useToast } from "../context/ToastContext";
@@ -58,9 +59,11 @@ export default function Products() {
 
   async function handleDelete(id) {
     if (!confirm("Apakah Anda yakin ingin menghapus produk ini?\nTindakan ini tidak dapat dibatalkan!")) return;
+    const target = products.find(p => p.id === id)?.name;
     setDeletingId(id);
     try {
       await deleteProduct(id);
+      await logActivity({ action: "Menghapus produk", target, type: "delete" });
       showToast("Produk berhasil dihapus", "success");
       if (products.length === 1 && currentPage > 1) setCurrentPage(p => p - 1);
       else loadProducts();
@@ -74,7 +77,11 @@ export default function Products() {
   async function handleBulkDelete() {
     if (!selectedProducts.length || !confirm(`Hapus ${selectedProducts.length} produk yang dipilih?`)) return;
     try {
-      for (const id of selectedProducts) await deleteProduct(id);
+      for (const id of selectedProducts) {
+        const target = products.find(p => p.id === id)?.name;
+        await deleteProduct(id);
+        await logActivity({ action: "Menghapus produk", target, type: "delete" });
+      }
       showToast(`${selectedProducts.length} produk berhasil dihapus`, "success");
       setSelectedProducts([]);
       loadProducts();
@@ -100,10 +107,10 @@ export default function Products() {
   };
 
   const stockColorMap = {
-    red: "bg-red-50 text-red-600 border-red-100",
-    yellow: "bg-yellow-50 text-yellow-600 border-yellow-100",
-    green: "bg-green-50 text-green-600 border-green-100",
-    emerald: "bg-emerald-50 text-emerald-600 border-emerald-100"
+    red: "bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 border-red-100 dark:border-red-500/20",
+    yellow: "bg-yellow-50 dark:bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-100 dark:border-yellow-500/20",
+    green: "bg-green-50 dark:bg-green-500/10 text-green-600 dark:text-green-400 border-green-100 dark:border-green-500/20",
+    emerald: "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20"
   };
 
   if (initialLoading) {
@@ -161,7 +168,7 @@ export default function Products() {
       <div className="relative overflow-hidden bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-6 text-white shadow-lg">
         <div className="absolute top-0 right-0 w-64 h-64 bg-surface opacity-5 rounded-full -mr-32 -mt-32"></div>
         <div className="absolute bottom-0 left-0 w-48 h-48 bg-surface opacity-5 rounded-full -ml-24 -mb-24"></div>
-        
+
         <div className="relative flex items-center justify-between flex-wrap gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
@@ -174,7 +181,7 @@ export default function Products() {
           </div>
           <Link
             to="/admin/products/create"
-            className="flex items-center gap-2 px-4 py-2 bg-surface text-blue-600 hover:bg-blue-50 text-sm font-semibold rounded-xl shadow-lg transition-all hover:scale-105 active:scale-95"
+            className="flex items-center gap-2 px-4 py-2 bg-surface text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 text-sm font-semibold rounded-xl shadow-lg transition-all hover:scale-105 active:scale-95"
           >
             <Plus size="16" /> Tambah Produk Baru
           </Link>
@@ -190,10 +197,10 @@ export default function Products() {
           { label: "Filter Aktif", value: [filterBrand !== "all", filterStock !== "all", !!searchTerm].filter(Boolean).length, icon: Filter, color: "indigo", trend: hasFilters ? "Filter aktif" : "Tidak ada", up: true },
         ].map(({ label, value, icon: Icon, color, trend, up }, idx) => {
           const colorClasses = {
-            blue: "bg-blue-50 text-blue-600",
-            purple: "bg-purple-50 text-purple-600",
-            yellow: "bg-yellow-50 text-yellow-600",
-            indigo: "bg-indigo-50 text-indigo-600"
+            blue: "bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400",
+            purple: "bg-purple-50 dark:bg-purple-500/10 text-purple-600 dark:text-purple-400",
+            yellow: "bg-yellow-50 dark:bg-yellow-500/10 text-yellow-600 dark:text-yellow-400",
+            indigo: "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
           };
           return (
             <div key={idx} className="bg-surface border border-border rounded-xl p-4 shadow-sm card-hover">
@@ -201,7 +208,7 @@ export default function Products() {
                 <div className={`w-10 h-10 rounded-xl ${colorClasses[color]} flex items-center justify-center`}>
                   <Icon size="18" />
                 </div>
-                <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold ${up ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-500"}`}>
+                <div className={`flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold ${up ? "bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-red-50 dark:bg-red-500/10 text-red-500 dark:text-red-400"}`}>
                   {up ? <TrendingUp size="10" /> : <TrendingDown size="10" />}
                   {trend}
                 </div>
@@ -304,13 +311,13 @@ export default function Products() {
             <div className="flex gap-1 bg-surface-muted rounded-lg p-1">
               <button
                 onClick={() => setViewMode("table")}
-                className={`p-1.5 rounded-md transition ${viewMode === "table" ? "bg-surface shadow-sm text-blue-600" : "text-content-muted"}`}
+                className={`p-1.5 rounded-md transition ${viewMode === "table" ? "bg-surface shadow-sm text-blue-600 dark:text-blue-400" : "text-content-muted"}`}
               >
                 <List size="16" />
               </button>
               <button
                 onClick={() => setViewMode("grid")}
-                className={`p-1.5 rounded-md transition ${viewMode === "grid" ? "bg-surface shadow-sm text-blue-600" : "text-content-muted"}`}
+                className={`p-1.5 rounded-md transition ${viewMode === "grid" ? "bg-surface shadow-sm text-blue-600 dark:text-blue-400" : "text-content-muted"}`}
               >
                 <Grid3X3 size="16" />
               </button>
@@ -321,7 +328,7 @@ export default function Products() {
           {selectedProducts.length > 0 && (
             <div className="mt-3 pt-3 border-t border-border flex items-center justify-between animate-slide-in">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                   <CheckCircle size="14" />
                 </div>
                 <span className="text-sm text-content-soft">
@@ -373,10 +380,10 @@ export default function Products() {
                 ) : products.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-20 text-center">
-                      <Package size="48" className="mx-auto mb-3 text-gray-200" />
+                      <Package size="48" className="mx-auto mb-3 text-gray-200 dark:text-white/10" />
                       <p className="text-sm text-content-muted">Tidak ada produk ditemukan</p>
                       {hasFilters && (
-                        <button onClick={resetFilters} className="mt-3 text-blue-600 text-sm hover:underline">
+                        <button onClick={resetFilters} className="mt-3 text-blue-600 dark:text-blue-400 text-sm hover:underline">
                           Reset filter
                         </button>
                       )}
@@ -403,7 +410,7 @@ export default function Products() {
                             {p.thumbnail ? (
                               <img src={p.thumbnail} alt={p.name} className="w-10 h-10 rounded-lg object-cover border border-border shadow-sm" />
                             ) : (
-                              <div className="w-10 h-10 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center">
+                              <div className="w-10 h-10 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-white/5 dark:to-white/10 rounded-lg flex items-center justify-center">
                                 <Laptop size="16" className="text-content-muted" />
                               </div>
                             )}
@@ -419,10 +426,10 @@ export default function Products() {
                           {p.normal_price && p.price < p.normal_price ? (
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="text-sm font-bold text-red-600">
+                                <span className="text-sm font-bold text-red-600 dark:text-red-400">
                                   Rp {p.price?.toLocaleString("id-ID")}
                                 </span>
-                                <span className="text-[10px] px-1.5 py-0.5 bg-red-100 text-red-600 rounded-full font-semibold">
+                                <span className="text-[10px] px-1.5 py-0.5 bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400 rounded-full font-semibold">
                                   -{p.discount_percent}%
                                 </span>
                               </div>
@@ -437,7 +444,7 @@ export default function Products() {
                           )}
                         </td>
                         <td className="px-4 py-3">
-                          <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-semibold ${stockColorMap[stockBadge.color]}`}>
+                          <div className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[10px] font-semibold border ${stockColorMap[stockBadge.color]}`}>
                             <StockIcon size="10" />
                             {p.stock > 0 ? `${p.stock} unit` : stockBadge.label}
                           </div>
@@ -458,7 +465,7 @@ export default function Products() {
                           <div className="flex items-center justify-center gap-1">
                             <Link
                               to={`/admin/products/edit/${p.id}`}
-                              className="p-2 text-content-muted hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                              className="p-2 text-content-muted hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 rounded-lg transition"
                               title="Edit produk"
                             >
                               <Edit size="14" />
@@ -466,7 +473,7 @@ export default function Products() {
                             <button
                               onClick={() => handleDelete(p.id)}
                               disabled={deletingId === p.id}
-                              className="p-2 text-content-muted hover:text-red-600 hover:bg-red-50 rounded-lg transition disabled:opacity-40"
+                              className="p-2 text-content-muted hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition disabled:opacity-40"
                               title="Hapus produk"
                             >
                               {deletingId === p.id ? (
@@ -495,12 +502,12 @@ export default function Products() {
                 const StockIcon = stockBadge.icon;
                 return (
                   <div key={p.id} className="bg-surface border border-border rounded-xl overflow-hidden card-hover">
-                    <div className="relative aspect-video bg-gradient-to-br from-gray-50 to-gray-100">
+                    <div className="relative aspect-video bg-gradient-to-br from-gray-50 to-gray-100 dark:from-white/5 dark:to-white/10">
                       {p.thumbnail ? (
                         <img src={p.thumbnail} alt={p.name} className="w-full h-full object-contain p-2" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                          <Laptop size="40" className="text-gray-300" />
+                          <Laptop size="40" className="text-gray-300 dark:text-white/15" />
                         </div>
                       )}
                       {p.discount_percent > 0 && (
@@ -516,14 +523,14 @@ export default function Products() {
                         <div>
                           {p.normal_price && p.price < p.normal_price ? (
                             <>
-                              <p className="text-sm font-bold text-red-600">Rp {p.price?.toLocaleString()}</p>
+                              <p className="text-sm font-bold text-red-600 dark:text-red-400">Rp {p.price?.toLocaleString()}</p>
                               <p className="text-[9px] text-content-muted line-through">Rp {p.normal_price?.toLocaleString()}</p>
                             </>
                           ) : (
                             <p className="text-sm font-bold text-content">Rp {p.price?.toLocaleString()}</p>
                           )}
                         </div>
-                        <div className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold ${stockColorMap[stockBadge.color]}`}>
+                        <div className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold border ${stockColorMap[stockBadge.color]}`}>
                           <StockIcon size="10" />
                           {p.stock > 0 ? p.stock : "Habis"}
                         </div>
@@ -531,14 +538,14 @@ export default function Products() {
                       <div className="mt-3 flex gap-2">
                         <Link
                           to={`/admin/products/edit/${p.id}`}
-                          className="flex-1 px-2 py-1.5 bg-blue-50 text-blue-600 text-xs font-semibold rounded-lg hover:bg-blue-100 transition text-center"
+                          className="flex-1 px-2 py-1.5 bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 text-xs font-semibold rounded-lg hover:bg-blue-100 dark:hover:bg-blue-500/20 transition text-center"
                         >
                           Edit
                         </Link>
                         <button
                           onClick={() => handleDelete(p.id)}
                           disabled={deletingId === p.id}
-                          className="px-2 py-1.5 bg-red-50 text-red-600 text-xs font-semibold rounded-lg hover:bg-red-100 transition disabled:opacity-40"
+                          className="px-2 py-1.5 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-semibold rounded-lg hover:bg-red-100 dark:hover:bg-red-500/20 transition disabled:opacity-40"
                         >
                           {deletingId === p.id ? "..." : "Hapus"}
                         </button>

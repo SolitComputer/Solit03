@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from "react-router-dom";
 import ArticleForm from "../components/ArticleForm";
 import { getArticleById, updateArticle } from "../services/AdminArticles";
 import { getArticleCategories } from "../services/AdminArticleCategories";
+import { logActivity } from "../../services/activityLog";
 import { useToast } from "../context/ToastContext";
 import { ArrowLeft, Edit3 } from "lucide-react";
 
@@ -20,6 +21,7 @@ export default function EditArticle() {
     excerpt: "",
     content: "",
     cover_image: "",
+    images: [],            // ← BARU: array multi image
     category_id: "",
     author: "",
     tag_names: [],
@@ -37,6 +39,7 @@ export default function EditArticle() {
           excerpt: article.excerpt || "",
           content: article.content || "",
           cover_image: article.cover_image || "",
+          images: article.images || [],    // ← BARU: load images dari DB
           category_id: article.category_id || "",
           author: article.author || "",
           tag_names: article.tag_names || [],
@@ -53,6 +56,7 @@ export default function EditArticle() {
     try {
       setLoading(true);
       await updateArticle(id, { ...form, category_id: Number(form.category_id) });
+      await logActivity({ action: "Mengupdate artikel", target: form.title, type: "update" });
       showToast("Artikel berhasil diperbarui", "success");
       setTimeout(() => navigate("/admin/articles"), 800);
     } catch (error) {
@@ -77,14 +81,14 @@ export default function EditArticle() {
       {/* Header with Back Button */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface p-5 rounded-2xl border border-border shadow-sm">
         <div>
-          <Link 
-            to="/admin/articles" 
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700 transition mb-1.5"
+          <Link
+            to="/admin/articles"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-500 hover:text-blue-400 transition mb-1.5"
           >
             <ArrowLeft size={14} /> Kembali ke Daftar Artikel
           </Link>
           <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-indigo-100 text-indigo-600 rounded-xl">
+            <div className="p-2 bg-indigo-500/10 text-indigo-500 rounded-xl">
               <Edit3 size={20} />
             </div>
             <div>

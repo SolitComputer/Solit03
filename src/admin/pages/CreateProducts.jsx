@@ -7,6 +7,7 @@ import ProductForm from "../components/ProductForm";
 import {
     createProduct
 } from "../services/AdminProducts";
+import { logActivity } from "../../services/activityLog";
 import { useToast } from "../context/ToastContext";
 
 export default function CreateProducts() {
@@ -51,6 +52,7 @@ export default function CreateProducts() {
                 brand_id: Number(form.brand_id),
                 category_id: Number(form.category_id)
             });
+            await logActivity({ action: "Menambahkan produk baru", target: form.name, type: "create" });
             showToast("Produk berhasil ditambahkan", "success");
             setTimeout(() => {
                 navigate("/admin/products");
