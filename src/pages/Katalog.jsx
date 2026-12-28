@@ -10,6 +10,7 @@ import {
   TrendingUp, Flame, Gift, Award
 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
+import MaintenanceError from "../components/MaintenanceError";
 
 const CATEGORY_ICONS = {
   gaming: <Gamepad2 size={20} />,
@@ -1513,14 +1514,7 @@ export default function Katalog() {
   }
 
   if (error) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-muted px-4">
-        <div className="text-center">
-          <p className="text-red-500 text-xs sm:text-sm mb-2">Gagal memuat data</p>
-          <button onClick={loadData} className="px-3 sm:px-3.5 py-1.5 bg-[#2391FF] text-white text-xs sm:text-sm rounded-lg hover:bg-[#2391FF]/90 transition-colors">Coba Lagi</button>
-        </div>
-      </div>
-    );
+    return <MaintenanceError onRetry={loadData} />;
   }
 
   return (
